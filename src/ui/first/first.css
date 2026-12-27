@@ -1,0 +1,119 @@
+/* 开场那张纸，见 first.ts。它排在 style.css 前头，用到的颜色都由 first.ts 先写好 */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--spine);
+}
+#first {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(var(--paper), var(--paper2));
+  transition: opacity 0.5s ease-in-out;
+  &.gone {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+/* 进度条。头一回来，纸先化开，它挪到简介的窗里接着走 */
+#first-bar {
+  position: relative;
+  width: 200px;
+  height: 10px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--track);
+  animation: first-in 0.4s 0.8s backwards;
+  transition: opacity 0.16s;
+  & b {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--main);
+  }
+  .gone & {
+    opacity: 0;
+    animation: none;
+  }
+}
+/* 手机上和草地、简介一样，是画框里的一张圆角的画，见 frame.css */
+/* 手机、平板、电脑上的 Safari 都照它们给上下的工具栏着色；别的浏览器不看，放着也不碍事 */
+/* 这几个数是试出来的：高不到 11 像素、离边超过 3 像素，Safari 就不认。人看不见靠的是遮罩：用 opacity 它也不认 */
+.edge-tint {
+  position: fixed;
+  z-index: 999;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 12px;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, transparent);
+  mask-image: linear-gradient(transparent, transparent);
+}
+.edge-tint.low {
+  top: auto;
+  bottom: 0;
+}
+@media (pointer: coarse) and (max-width: 559px) and (display-mode: browser) {
+  #first {
+    position: absolute;
+    clip-path: inset(0 round 36px);
+  }
+}
+@supports (font: -apple-system-body) {
+  @media (min-width: 560px) and (display-mode: browser) {
+    #first {
+      position: absolute;
+      clip-path: inset(0 round 24px 24px 0 0);
+    }
+  }
+}
+@keyframes first-in {
+  from {
+    opacity: 0;
+  }
+}
+/* 不跑脚本的地方（访达的预览）看到的封面 */
+.runs #cover {
+  display: none;
+}
+/* 这几条要给不认嵌套写法的老浏览器看，所以平着写 */
+html:not(.runs) {
+  background: linear-gradient(#ffffff, #dff1f6);
+}
+html:not(.runs) body {
+  background: none;
+}
+html:not(.runs) body > :not(#cover) {
+  display: none !important;
+}
+html:not(.runs) #cover {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  gap: 30px;
+  place-items: center;
+  align-content: center;
+}
+html:not(.runs) #cover svg {
+  width: min(58vw, 560px);
+  fill: none;
+  stroke: #33535f;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+#cover p {
+  margin: 0 24px;
+  color: #5d7f8b;
+  font:
+    500 16px/1.6 system-ui,
+    -apple-system,
+    sans-serif;
+  text-align: center;
+}

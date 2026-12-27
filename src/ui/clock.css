@@ -1,0 +1,93 @@
+/* 时间条里会动的几样：云、眨眼的星、流星。只动位置、大小和透明度 */
+.extras,
+.extras i {
+  position: absolute;
+  pointer-events: none;
+}
+.extras {
+  inset: 0;
+}
+.cloud {
+  margin-left: -16px;
+  opacity: 0.62;
+  animation: cloud-drift var(--t) var(--d) ease-in-out infinite alternate;
+}
+.cloud svg {
+  width: 100%;
+  fill: #fff;
+}
+/* 傍晚那一朵沾了霞光 */
+.cloud:last-child svg {
+  fill: #fff0dc;
+}
+.blink {
+  width: 3.4px;
+  height: 3.4px;
+  margin: -1.7px;
+  border-radius: 50%;
+  background: #fffbe8;
+  animation: blink 4.6s var(--d) ease-in-out infinite;
+}
+.meteor {
+  left: 98%;
+  top: 40%;
+  width: 24px;
+  height: 1.8px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #fffdf0, #fffdf000);
+  rotate: -27deg;
+  opacity: 0;
+  animation: meteor 13s 2.5s linear infinite;
+}
+.meteor.late {
+  left: 17%;
+  top: 6%;
+  animation-delay: 8.6s;
+}
+/* 不是现在这一段的，还有面板收着、界面藏着的时候，都停在原地 */
+.sky:not(.dark) .extras :is(.blink, .meteor),
+.sky.dark .extras .cloud,
+.perch:not(.on) .extras i,
+.folded #book .extras i,
+.bare .extras i {
+  animation-play-state: paused;
+}
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-5px);
+  }
+  to {
+    transform: translateX(7px);
+  }
+}
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(0.6);
+  }
+}
+/* 十几秒才划过一次，一眨眼就没了 */
+@keyframes meteor {
+  0% {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  2% {
+    opacity: 1;
+  }
+  6%,
+  100% {
+    opacity: 0;
+    transform: translateX(-34px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky .extras i {
+    animation: none;
+  }
+}

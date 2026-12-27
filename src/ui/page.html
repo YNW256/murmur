@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#d3ecf7" />
+    <meta name="murmur-build" content="/*__BUILT__*/" />
+    <title>Murmur 茸茸</title>
+    <!-- 访达的预览、邮件里的附件不跑脚本：那时只露出下面 #cover 那一张静止的封面 -->
+    <!-- 太旧的浏览器（iOS 16.4 以前）：样式的写法它不认，脚本也跑不起来。认出来就停在封面，留一句话。只用最老的写法 -->
+    <script>
+      (function () {
+        var ok = false;
+        try {
+          ok = typeof WebGL2RenderingContext !== "undefined" && CSS.supports("selector(&)");
+        } catch (e) {}
+        document.documentElement.className += ok ? " runs" : " old";
+      })();
+    </script>
+    <style>
+      /*__FIRST_CSS__*/
+    </style>
+  </head>
+  <body data-mode="side">
+    <div id="cover">
+      <svg viewBox="-8 -4 456 82" role="img" aria-label="Murmur"><path d="/*__LOGO__*/" /></svg>
+    </div>
+    <script>
+      if (/old/.test(document.documentElement.className)) {
+        var p = document.createElement("p");
+        p.textContent = /^zh/i.test(navigator.language)
+          ? "这台设备的系统有点旧，打不开～"
+          : "This device’s system is a little too old to open Murmur.";
+        document.getElementById("cover").appendChild(p);
+        window.stop();
+      }
+    </script>
+    <!-- 手机 Safari 照它们给上下两条着色，人看不见，见 frame.css -->
+    <div class="edge-tint" aria-hidden="true"></div>
+    <div class="edge-tint low" aria-hidden="true"></div>
+    <!-- 开场那张纸：排在最前面，后面的还没下完，它已经画出来了，见 ui/first/first.ts -->
+    <script>
+      /*__FIRST_JS__*/
+    </script>
+    <script>
+      /* 画地面的后台线程。前台不闲一下它就起不来，所以赶在后面那一大份脚本之前先叫；叫不起来，就在前台画 */
+      try {
+        window.painter = new Worker(/*__WORKER__*/);
+        window.painter.onerror = () => (window.painter = undefined);
+      } catch {}
+    </script>
+    <!--__EARLY__-->
+    <style>
+      /*__CSS__*/
+    </style>
+    <canvas id="view" tabindex="0" aria-label="草地"></canvas>
+    <!-- 没法逐点变的时候，旧画面盖在上面淡出去 -->
+    <canvas id="frost"></canvas>
+    <div id="flash"></div>
+    <div id="toast" role="status"></div>
+    <div id="tools"></div>
+    <div id="side"></div>
+    <div id="quick" role="toolbar" aria-label="时间、大小和视角"></div>
+    <!-- 底下那一条：平时缩成一颗“编辑”，展开后同一个底里换内容，见 bench.ts -->
+    <div id="bench" class="float" data-level="start">
+      <div class="shell">
+        <div class="well">
+          <div id="dock"></div>
+          <div id="palette" role="toolbar" aria-label="画笔"></div>
+          <div id="shelf" role="toolbar" aria-label="摆件"></div>
+        </div>
+      </div>
+    </div>
+    <div id="grips"></div>
+    <div id="handle"></div>
+    <aside id="book">
+      <button id="grip" aria-label="展开或收起"><i></i><i></i></button>
+      <nav id="tabs" role="tablist" aria-label="分类"><div id="bump"></div></nav>
+      <button id="fold"></button>
+      <div id="sheet">
+        <header></header>
+        <div id="hops"></div>
+        <div id="list"></div>
+      </div>
+    </aside>
+    <script type="application/json" id="words-en">
+      /*__WORDS__*/
+    </script>
+    <!--__JS__-->
+    <!--__PICTURES__-->
+  </body>
+</html>

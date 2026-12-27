@@ -1,0 +1,417 @@
+/* 底下那一条：一颗“编辑”展开成选择、摆件、画笔。怎么换层见 bench.ts，这里只管每一层摆成什么样 */
+#bench {
+  --cell: 54px;
+  --tall: 62px;
+  --pic: 38px;
+  /* 三格工具每格多宽 */
+  --tool: 66px;
+  z-index: 3;
+  bottom: 14px;
+  color: var(--barInk);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.2s;
+}
+#bench.low {
+  opacity: 0;
+  pointer-events: none;
+}
+#bench.parked {
+  visibility: hidden;
+}
+.shell {
+  background: var(--g-bar, var(--bar));
+  border-radius: 26px;
+}
+.well {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  height: calc(var(--tall) + 12px);
+  padding: 0 7px;
+}
+[data-level="start"] {
+  & .shell {
+    background: var(--g-pick, var(--pick));
+    border-radius: 99px;
+  }
+  & .well {
+    height: 44px;
+    padding: 0;
+  }
+}
+#shelf,
+#palette,
+.holding,
+.dials {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* 量宽窄的时候：什么都不裁、不动 */
+.gauging {
+  visibility: hidden;
+  max-width: none !important;
+}
+
+/* ---------- 一颗颗 ---------- */
+.start {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 46px;
+  padding: 0 21px 0 15px;
+  color: var(--on);
+  font-size: 16px;
+  white-space: nowrap;
+  & svg {
+    width: 23px;
+    height: 23px;
+    transition:
+      rotate var(--pop-t) var(--pop),
+      scale var(--pop-t) var(--pop);
+  }
+  &:active svg {
+    scale: 0.88;
+  }
+}
+.slots {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.blob {
+  position: absolute;
+  border-radius: 19px;
+  background: var(--pick);
+}
+.slots button,
+.again,
+.chip,
+.nib {
+  position: relative;
+  flex: none;
+  width: var(--cell);
+  height: var(--tall);
+  border-radius: 19px;
+  font-size: 13px;
+  line-height: 16px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+.slots button[aria-pressed="true"] {
+  color: var(--on);
+}
+#bench :is(.slots, .again) svg,
+.again i,
+.nib i,
+#bench .thumb {
+  width: var(--pic);
+  height: var(--pic);
+}
+#bench :is(.slots, .again) svg {
+  transition:
+    scale var(--pop-t) var(--pop),
+    translate var(--pop-t) var(--pop);
+}
+.again i {
+  display: block;
+}
+#bench button:active :is(svg, .thumb) {
+  scale: 0.9;
+}
+.again[inert] {
+  opacity: 0.35;
+}
+#bench hr {
+  flex: none;
+  width: 4px;
+  height: 40px;
+  margin: 0 7px;
+  border: 0;
+  background: radial-gradient(circle, var(--line) 1.5px, #0000 1.9px) 0 0/4px 8.4px repeat-y;
+}
+/* 三格工具：垫一层浅底，和右边的内容分开。图标是单色的小符号，格子四边都留够 */
+.seg {
+  margin: 0 8px 0 -1px;
+  padding: 0 2px;
+  border-radius: 20px;
+  background: var(--field);
+  & button {
+    width: var(--tool);
+    gap: 4px;
+  }
+}
+#bench .seg svg {
+  width: 26px;
+  height: 26px;
+}
+.layered .seg {
+  margin-right: 4px;
+}
+.done {
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 46px;
+  margin: 0 5px 0 10px;
+  padding: 0 17px 1px 13px;
+  border-radius: 99px;
+  background: var(--pick);
+  color: var(--on);
+  white-space: nowrap;
+  transition:
+    scale 0.12s,
+    background 0.15s;
+  & svg {
+    width: 22px;
+    height: 22px;
+  }
+  &:active {
+    scale: 0.94;
+  }
+}
+.leave {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  margin: 0 4px 0 3px;
+  border-radius: 50%;
+  place-items: center;
+  background: var(--field);
+  transition: scale 0.12s;
+  & svg {
+    width: 22px;
+    height: 22px;
+  }
+  &:active {
+    scale: 0.92;
+  }
+}
+.holding .sizer,
+.dials .sizer {
+  flex: 0 1 106px;
+  width: 106px;
+  margin: 0 6px;
+}
+.dials .sizer + .sizer {
+  margin-left: 8px;
+}
+/* 手里拿着的那样：像抽屉里选中的那一格 */
+.chip {
+  width: 66px;
+  margin-right: 4px;
+  background: var(--field);
+  & span {
+    max-width: 62px;
+    overflow: hidden;
+    text-overflow: clip;
+  }
+}
+/* 笔触：一个圆点，多粗就画多大 */
+.nib {
+  & i {
+    display: grid;
+    place-items: center;
+  }
+  & b {
+    width: calc(9px + 22px * var(--p, 0.4));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--main);
+  }
+}
+@media (hover: hover) {
+  .start:hover svg {
+    rotate: -10deg;
+    scale: 1.1;
+  }
+  #bench :is(.slots button, .again):hover svg {
+    scale: 1.12;
+    translate: 0 -2px;
+  }
+  .done:hover {
+    background: var(--pickL);
+  }
+  .leave:hover {
+    background: var(--pick);
+    color: var(--on);
+  }
+}
+
+/* ---------- 窗口窄一点 ---------- */
+.tight #bench {
+  --cell: 51px;
+  --tall: 58px;
+  --pic: 34px;
+  --tool: 62px;
+}
+/* 一整条差一点放不下：每格收紧一点 */
+#bench.snug {
+  --cell: 48px;
+  --pic: 33px;
+  --tool: 58px;
+  & .slots button,
+  & .again {
+    font-size: 12.5px;
+  }
+  & .sizer {
+    width: 82px;
+    margin: 0 4px;
+  }
+  & hr {
+    margin: 0 3px;
+  }
+  & .seg {
+    margin-right: 4px;
+  }
+  & .done {
+    margin-left: 5px;
+    padding: 0 13px 1px 10px;
+  }
+}
+/* 一层一层走、又比手机宽：东西照自己多宽摆，放不下的那一排能左右滑 */
+.layered {
+  max-width: var(--room, 96vw);
+  & .well {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  & :is(#shelf, #palette) {
+    flex: 0 1 auto;
+  }
+}
+
+.curt .start {
+  padding: 0;
+  width: 48px;
+  justify-content: center;
+  & span {
+    display: none;
+  }
+}
+
+/* ---------- 手机：占满一排，左头返回，右头打勾 ---------- */
+.lip #bench {
+  --cell: 54px;
+  --tall: 56px;
+  bottom: 8px;
+}
+.lip #bench[data-level="start"] {
+  bottom: 14px;
+}
+.lip .layered {
+  width: calc(100vw - 16px);
+  /* 最右边露出半格，看得出还能往左滑 */
+  &[data-level="things"] {
+    --cell: 50px;
+  }
+  &[data-level="paint"] {
+    --cell: 48px;
+  }
+  &[data-level="hand"] {
+    width: auto;
+    --tool: 76px;
+  }
+  &:not([data-level="hand"]) .well {
+    width: 100%;
+    padding: 0 6px;
+  }
+  & :is(#shelf, #palette) {
+    flex: 1 1 0;
+  }
+  & :is(#shelf, #palette) .slots,
+  & .holding,
+  & .dials {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  & .sizer {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 58px;
+  }
+  & .done {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin: 0 2px 0 6px;
+    & span {
+      display: none;
+    }
+  }
+  & .leave {
+    margin: 0 4px 0 1px;
+  }
+  & .again {
+    width: 48px;
+  }
+  & .len {
+    font-size: 12.5px;
+  }
+}
+
+/* 手机横过来：宽有富余，照自己多宽摆，不拉长 */
+.lip.squat .layered {
+  width: auto;
+  &:not([data-level="hand"]) .well {
+    width: max-content;
+  }
+  & :is(#shelf, #palette, .slots, .holding, .dials) {
+    flex: 0 1 auto;
+  }
+  & .sizer {
+    flex: none;
+    width: 130px;
+  }
+}
+
+/* ---------- 哪一层有哪些。放在最后，压得住上面各自的 display ---------- */
+#dock,
+#bench .leave,
+#bench .seg,
+#bench .done,
+#shelf,
+#palette,
+#bench .chip,
+#bench .nib {
+  display: none;
+}
+#bench[data-level="start"] #dock {
+  display: block;
+}
+#bench:not([data-level="start"]) .done {
+  display: flex;
+}
+#bench:not(.layered):not([data-level="start"]) .seg,
+#bench.layered[data-level="hand"] .seg {
+  display: flex;
+}
+#bench.layered:not([data-level="hand"]) .leave {
+  display: grid;
+}
+#bench:is([data-level="things"], [data-level="hold"]) #shelf,
+#bench:is([data-level="paint"], [data-level="stroke"]) #palette {
+  display: flex;
+}
+#bench.layered {
+  &[data-level="things"] .holding,
+  &[data-level="hold"] #shelf .slots,
+  &[data-level="paint"] .dials,
+  &[data-level="stroke"] #palette .slots,
+  & hr {
+    display: none;
+  }
+  &[data-level="hold"] .chip,
+  &[data-level="paint"] .nib {
+    display: grid;
+  }
+}

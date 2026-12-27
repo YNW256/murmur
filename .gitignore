@@ -1,0 +1,6 @@
+node_modules/
+dist/
+tests/out/
+.DS_Store
+tests/_*
+*.generated.*

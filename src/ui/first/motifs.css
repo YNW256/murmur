@@ -1,0 +1,100 @@
+/* 底纹，见 motifs.ts */
+.motifs {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+  color: var(--motif);
+  opacity: 0.17;
+  & i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    animation:
+      motif-x var(--tx) linear infinite,
+      motif-y var(--ty) linear infinite;
+    /* 哪一个这会儿在哪，只看网页打开多久了（--t0） */
+    animation-delay: calc(var(--t0) - var(--tx) * var(--x)), calc(var(--t0) - var(--ty) * var(--y));
+  }
+  & i > svg {
+    position: absolute;
+    left: calc(var(--s) / -2);
+    top: calc(var(--s) / -2);
+    width: var(--s);
+    height: var(--s);
+    fill: currentColor;
+  }
+  & .turn {
+    animation: motif-turn var(--r) var(--t0) linear infinite;
+  }
+  /* 立着的：左右各歪一点，来回轻轻摇 */
+  & .sway {
+    animation: motif-sway var(--r) var(--t0) ease-in-out infinite alternate;
+  }
+}
+/* 整层当一张图飘，图案自己不动，见 motifs.ts 的 ONE */
+.motifs.one {
+  & > div {
+    position: absolute;
+    inset: 0;
+    animation: motif-drift 34s var(--t0) ease-in-out infinite alternate;
+  }
+  & i {
+    left: calc((100cqw + 200px) * (1 - var(--x)) - 100px);
+    top: calc((100cqh + 200px) * var(--y) - 100px);
+    animation: none;
+  }
+  & .turn {
+    rotate: var(--a);
+    animation: none;
+  }
+  & .sway {
+    rotate: -3deg;
+    animation: none;
+  }
+}
+@keyframes motif-drift {
+  from {
+    transform: translate(-26px, -16px) rotate(-0.8deg);
+  }
+  to {
+    transform: translate(26px, 16px) rotate(0.8deg);
+  }
+}
+@keyframes motif-x {
+  from {
+    translate: calc(100cqw + 100px) 0;
+  }
+  to {
+    translate: -100px 0;
+  }
+}
+@keyframes motif-y {
+  from {
+    transform: translateY(-100px);
+  }
+  to {
+    transform: translateY(calc(100cqh + 100px));
+  }
+}
+@keyframes motif-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes motif-sway {
+  from {
+    rotate: -13deg;
+  }
+  to {
+    rotate: 9deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motifs :is(i, svg, div) {
+    animation-play-state: paused;
+  }
+}

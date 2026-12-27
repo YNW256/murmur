@@ -1,0 +1,382 @@
+/* 性能面板，见 gauge.ts。大小、圆角、大数字和曲线的位置由那边一帧一帧定，这里只管颜色和字 */
+#gauge {
+  position: fixed;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  background: linear-gradient(var(--g-paper, var(--paper)), var(--g-paper2, var(--paper2)));
+  color: var(--strong);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  font-variant-numeric: tabular-nums;
+  transform-origin: 50% 50%;
+  transition:
+    scale var(--pop-t) var(--pop),
+    opacity 0.14s;
+  /* 数字一位占一格：不是每种字体都有等宽的数字 */
+  & b i {
+    display: inline-block;
+    width: 0.6em;
+    text-align: center;
+    font-style: normal;
+  }
+  /* 乘号写小一点，不然像个大写的 X */
+  & b s {
+    margin: 0 1px;
+    font-size: 0.72em;
+    line-height: 0;
+    text-decoration: none;
+  }
+  & canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 280px;
+    height: 142px;
+    pointer-events: none;
+  }
+  & .pane {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  & .pane > b,
+  & .pane > small {
+    position: absolute;
+    left: 0;
+    top: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    transform-origin: 0 0;
+  }
+  & .pane > b {
+    font-size: 40px;
+    line-height: 38px;
+    font-weight: 600;
+    color: var(--strong);
+  }
+  & .pane > small {
+    top: calc(29px + var(--rise, 0px));
+    font-size: 13px;
+    line-height: 16px;
+    color: var(--soft);
+  }
+}
+#gauge.off {
+  opacity: 0;
+  scale: 0.6;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    scale 0.16s ease-in,
+    opacity 0.14s,
+    visibility 0s 0.16s;
+}
+#gauge.held {
+  cursor: grabbing;
+  scale: 1.04;
+}
+/* 胶囊上整块都能点，面板上是第一段 */
+#gauge .flip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  cursor: inherit;
+}
+#gauge.open .flip {
+  bottom: auto;
+  height: 146px;
+}
+/* 扁箭头，和手机上设置面板那个一样：停在下面的时候在上沿，停在上面的时候在下沿，总在会长的那条边。
+   胶囊上没有；整块拖着走的时候先不出来 */
+#gauge .grip {
+  position: absolute;
+  left: 25%;
+  width: 50%;
+  top: -6px;
+  height: 30px;
+  opacity: var(--part, 0);
+  cursor: ns-resize;
+  touch-action: none;
+  transition: opacity 0.15s;
+  & i {
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    width: 15px;
+    height: 4px;
+    border-radius: 9px;
+    background: var(--mute);
+    transition: background 0.15s;
+  }
+  & i:first-child {
+    margin-left: -13px;
+    transform-origin: 85% 50%;
+    rotate: calc(var(--bend, 0) * -20deg);
+  }
+  & i:nth-child(2) {
+    margin-left: -2px;
+    transform-origin: 15% 50%;
+    rotate: calc(var(--bend, 0) * 20deg);
+  }
+}
+#gauge.high .grip {
+  top: auto;
+  bottom: -6px;
+  & i {
+    bottom: 18px;
+  }
+}
+#gauge:not(.open) .grip,
+#gauge.held .grip {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  #gauge .grip:hover i {
+    background: var(--strong);
+  }
+}
+/* 开着哪样调试：骑在角上 */
+#gauge .badge {
+  position: absolute;
+  right: -13px;
+  top: -16px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pick);
+  color: var(--on);
+  scale: 0.4;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    scale var(--pop-t) var(--pop),
+    opacity 0.14s,
+    visibility 0s 0.14s;
+  & svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+#gauge:is(:not(.open), :not(.deep)) .badge.on {
+  scale: 1;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    scale var(--pop-t) var(--pop),
+    opacity 0.12s;
+}
+
+/* ---------- 卡片里头 ---------- */
+#gauge .more {
+  position: absolute;
+  left: 16px;
+  top: calc(136px + var(--rise, 0px));
+  width: 248px;
+  display: grid;
+  /* 字再长也不把这一栏撑宽 */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--soft);
+  pointer-events: none;
+  & p {
+    margin: 0;
+  }
+  & b {
+    font-weight: 600;
+    color: var(--strong);
+    white-space: nowrap;
+  }
+}
+/* 平均、最差的那百分之一：和大数字并排，靠右 */
+#gauge .stats {
+  position: absolute;
+  right: 16px;
+  top: calc(14px + var(--rise, 0px));
+  display: grid;
+  grid-template-columns: auto auto auto;
+  row-gap: 2px;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--soft);
+  pointer-events: none;
+  & p {
+    display: contents;
+  }
+  & b {
+    font-weight: 600;
+    margin-left: 7px;
+    text-align: right;
+    color: var(--strong);
+  }
+  & em {
+    margin-left: 4px;
+    font-style: normal;
+  }
+  & em:empty {
+    margin: 0;
+  }
+}
+#gauge .bars {
+  display: grid;
+  gap: 7px;
+  & p {
+    display: grid;
+    grid-template-columns: 40px 1fr 34px auto;
+    align-items: center;
+    gap: 4px;
+  }
+  & p[hidden] {
+    display: none;
+  }
+  & u {
+    margin-left: 4px;
+    height: 9px;
+    border-radius: 9px;
+    background: var(--track);
+    overflow: hidden;
+  }
+  & u i {
+    display: block;
+    height: 100%;
+    border-radius: 9px;
+    background: var(--main);
+    transition:
+      translate 0.4s ease-out,
+      background 0.3s;
+  }
+  & b {
+    text-align: right;
+  }
+  /* 时间全被它占了 */
+  & .jammed u i {
+    background: var(--petal);
+  }
+}
+#gauge .facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 9px 6px;
+  padding-top: 12px;
+  border-top: 2px dotted var(--line);
+  & p {
+    display: grid;
+    align-content: start;
+    gap: 1px;
+  }
+  & b {
+    font-size: 14.5px;
+    line-height: 18px;
+  }
+  & span {
+    font-size: 12px;
+    line-height: 14px;
+  }
+}
+#gauge .spared {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  &[hidden] {
+    display: none;
+  }
+  & span {
+    margin-right: 2px;
+  }
+  & em {
+    padding: 2px 8px 3px;
+    border-radius: 99px;
+    background: var(--field);
+    font-style: normal;
+    font-size: 12px;
+    color: var(--strong);
+  }
+}
+/* 手里正拖着东西：浮窗留着看，只是不挡手 */
+.drawing #gauge {
+  pointer-events: none;
+}
+/* 调试开关和图例 */
+#gauge .peeks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 2px dotted var(--line);
+  pointer-events: auto;
+  & button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    border-radius: 14px;
+    background: var(--field);
+    color: var(--strong);
+    font-size: 13.5px;
+    transition:
+      background 0.15s,
+      color 0.15s,
+      scale 0.12s;
+  }
+  & button:active {
+    scale: 0.96;
+  }
+  & button[aria-pressed="true"] {
+    background: var(--pick);
+    color: var(--on);
+  }
+  & svg {
+    width: 21px;
+    height: 21px;
+  }
+}
+#gauge .legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+  font-size: 12px;
+  &[hidden] {
+    display: none;
+  }
+  & p {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+  }
+  & i {
+    width: 10px;
+    height: 10px;
+    margin-right: 1px;
+    border-radius: 50%;
+  }
+  & b i {
+    width: 0.6em;
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+  }
+}
+/* 手机上提示条往下让一行，不和停在顶上的性能面板叠着 */
+.lip.gauged #toast {
+  top: 122px;
+}
+/* 手机键盘开着，剩下的地方全给面板 */
+.typing #gauge {
+  opacity: 0;
+  visibility: hidden;
+}

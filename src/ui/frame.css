@@ -1,0 +1,42 @@
+/*
+ * 手机浏览器里，画面像一张圆角的画，上面放时间、下面放地址的那两条就是画框，颜色和面板外框一样，跟着时辰走。
+ *
+ * 新的 Safari（iOS 26 起）不认 theme-color。它看贴着上下边的 fixed 元素是什么颜色，所以各放一根看不见的细条
+ * （.edge-tint，在 first/first.css，什么屏幕都放着，平板和电脑只有上面那条用得着），颜色由 theme.ts 当场改。一根都没有的时候它看 body 的底色，可是只在打开网页、
+ * 铺开面板这些时候看一眼，时间走着它不跟。更早的 Safari 和安卓的浏览器认 theme-color，也一起写着。
+ * 贴着边、铺满宽的别的 fixed 元素会抢了细条的位置，所以满屏的东西在这里都用 absolute。
+ */
+@media (pointer: coarse) and (max-width: 559px) and (display-mode: browser) {
+  /* 面板离边 8、圆角 28，按钮离边 14、圆角 22，加起来都是 36：四角的弧同一个圆心 */
+  #view,
+  #frost,
+  #flash {
+    border-radius: 36px;
+  }
+  /* 里头有自己一层的东西，Safari 光靠圆角切不掉 */
+  #about {
+    position: absolute;
+    clip-path: inset(0 round 36px);
+  }
+}
+/*
+ * 平板和电脑的 Safari：只有上面那条工具栏跟着变色，所以只圆上面两个角；底下直接到屏幕边，不圆。
+ * 工具栏不跟着变色的浏览器（Chrome、Firefox）圆了会露出两块颜色不对的角，靠 -apple-system-body 认出来不给它们。
+ */
+@supports (font: -apple-system-body) {
+  @media (min-width: 560px) and (display-mode: browser) {
+    :root {
+      /* 和角上按钮同心的 36 太大：收到和窗口自己的圆角差不多 */
+      --top: 24px;
+    }
+    #view,
+    #frost,
+    #flash {
+      border-radius: var(--top) var(--top) 0 0;
+    }
+    #about {
+      position: absolute;
+      clip-path: inset(0 round var(--top) var(--top) 0 0);
+    }
+  }
+}

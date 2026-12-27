@@ -1,0 +1,129 @@
+/* 手机上的设置和参数卡：一层一层地走，见 sheet.ts 的 tier。上一层收成标题左边一颗返回 */
+.climb {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  margin: 0 1px 0 -10px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--field);
+  color: var(--strong);
+  transition: scale 0.12s;
+  & svg {
+    width: 21px;
+    height: 21px;
+  }
+  &:active {
+    scale: 0.9;
+  }
+  &[hidden] {
+    display: none;
+  }
+}
+/* 参数卡进到一个部位里：抬头只写这个部位 */
+header.item.deep {
+  & .who {
+    display: none;
+  }
+  & h1 {
+    display: block;
+  }
+}
+/* 目录：一页一行，左边是哪一页，右边是它的几节 */
+.sect {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 10px;
+  padding: 7px 0;
+  & + .sect {
+    border-top: 2px dotted var(--line);
+  }
+  & > b {
+    display: grid;
+    justify-items: center;
+    font-size: 13.5px;
+    line-height: 17px;
+    font-weight: 600;
+    color: var(--soft);
+  }
+  & i {
+    display: block;
+    width: 38px;
+    height: 38px;
+  }
+  & svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+.hops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  & button {
+    position: relative;
+    min-width: 48px;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 99px;
+    background: var(--field);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--strong);
+    transition: scale 0.12s;
+  }
+  & button:active {
+    scale: 0.94;
+  }
+}
+.hops .has::after {
+  content: "";
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--petal);
+}
+/* 参数卡“整体”上面那排部位：小图加名字 */
+.lip[data-book="card"] #hops button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 38px;
+  margin-right: 5px;
+  padding: 0 11px 0 7px;
+  background: var(--field);
+  color: var(--strong);
+  & i {
+    display: block;
+    width: 26px;
+    height: 26px;
+  }
+  & svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+/* 键盘开着，整本坐到它上头 */
+[data-mode="bottom"] #book {
+  translate: 0 var(--keys, 0);
+  transition: translate 0.25s ease-out;
+}
+/* 搜的时候不拖面板，那一小条让开 */
+#grip {
+  transition: opacity 0.15s;
+}
+#book:has(header.search) #grip {
+  opacity: 0;
+  pointer-events: none;
+}
+/* 比 16 小，手机一点进去就把整页放大 */
+@media (pointer: coarse) {
+  #find input {
+    font-size: 16px;
+  }
+}

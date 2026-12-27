@@ -1,0 +1,274 @@
+/* 预览时一直在画面上的：左下角的小按钮和它们冒出来的小片，底下那颗“编辑” */
+#quick {
+  position: fixed;
+  z-index: 3;
+  left: 14px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 99px;
+  background: var(--g-bar, var(--bar));
+  color: var(--barInk);
+  will-change: transform;
+  transition: opacity 0.2s;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#quick.low,
+#quick.aside {
+  opacity: 0;
+  pointer-events: none;
+}
+#quick > button,
+.sizes button {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    scale 0.12s;
+}
+#quick > button svg,
+.sizes svg {
+  width: 23px;
+  height: 23px;
+  transition: scale var(--pop-t) var(--pop);
+}
+#quick > button[aria-expanded="true"] {
+  background: var(--pick);
+  color: var(--on);
+}
+#quick > button:active,
+.sizes button:active {
+  scale: 0.92;
+}
+@media (hover: hover) {
+  #quick > button:hover:not([aria-expanded="true"]) {
+    background: var(--field);
+  }
+  #quick > button:hover svg,
+  .sizes button:hover svg {
+    scale: 1.1;
+  }
+}
+/* 提示往上冒 */
+#quick [data-tip]::after {
+  top: auto;
+  bottom: calc(100% + 13px);
+}
+#quick:has(.perch.on) [data-tip]::after {
+  visibility: hidden;
+}
+/* 一小块、一大片：两格连在一起 */
+.sizes {
+  position: relative;
+  display: flex;
+  margin: 0 2px;
+  border-radius: 99px;
+  background: var(--field);
+}
+.sizes .blob {
+  top: 0;
+  border-radius: 99px;
+}
+.sizes button {
+  color: var(--soft);
+}
+.sizes button[aria-checked="true"] {
+  color: var(--on);
+}
+
+/* 冒出来的小片 */
+.perch {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  border-radius: 28px;
+  background: var(--g-paper, var(--paper));
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.5;
+  transform-origin: var(--from, 22px) calc(100% + 26px);
+  transition:
+    scale 0.18s ease-in,
+    opacity 0.14s,
+    visibility 0s 0.18s;
+}
+.perch[hidden] {
+  display: none;
+}
+.perch.on {
+  visibility: visible;
+  opacity: 1;
+  scale: 1;
+  transition:
+    scale var(--pop-t) var(--pop),
+    opacity 0.12s;
+}
+.skies {
+  display: grid;
+  gap: 10px;
+  width: min(356px, calc(100vw - 28px));
+  padding: 10px 10px 8px;
+}
+/* 天气：左边三样总有一样，垫着一块底、黄色在里头滑；右边两样可有可无，各带一个勾 */
+.weather {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 2px dotted var(--line);
+}
+.airs {
+  position: relative;
+  flex: 3 1 0;
+  display: flex;
+  border-radius: 20px;
+  background: var(--field);
+  & button {
+    position: relative;
+    flex: 1 1 0;
+  }
+  & [aria-checked="true"] {
+    color: var(--on);
+  }
+}
+.seasons {
+  flex: 2 1 0;
+  display: flex;
+  & button {
+    position: relative;
+    flex: 1 1 0;
+  }
+  & i {
+    position: absolute;
+    right: 50%;
+    top: 3px;
+    width: 17px;
+    height: 17px;
+    margin-right: -29px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 0 0 2px var(--line);
+    background: var(--g-paper, var(--paper));
+    color: #0000;
+    transition:
+      background 0.15s,
+      box-shadow 0.15s;
+  }
+  & i svg {
+    width: 12px;
+    height: 12px;
+  }
+  & [aria-pressed="true"] {
+    color: var(--ink);
+  }
+  & [aria-pressed="true"] i {
+    background: var(--main);
+    box-shadow: none;
+    color: #fff;
+  }
+}
+.angles {
+  display: flex;
+  gap: 2px;
+  padding: 7px;
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  box-sizing: border-box;
+}
+.weather button,
+.angles button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 5px 2px 6px;
+  border-radius: 18px;
+  color: var(--soft);
+  font-size: 13.5px;
+  line-height: 16px;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.angles button {
+  flex: 0 1 auto;
+  width: 58px;
+  min-width: 0;
+  border-radius: 21px;
+}
+.weather button > svg,
+.angles svg {
+  width: 38px;
+  height: 38px;
+  transition: scale var(--pop-t) var(--pop);
+}
+.angles button[aria-pressed="true"] {
+  background: var(--pick);
+  color: var(--on);
+}
+@media (hover: hover) {
+  .weather button:hover > svg,
+  .angles button:hover svg {
+    scale: 1.1;
+  }
+}
+
+/* 和右边的“编辑”一样高、离边一样远；手指点的，按钮撑满 */
+.lip #quick {
+  padding: 2px;
+}
+.lip :is(#quick > button, .sizes button) {
+  width: 40px;
+  height: 40px;
+}
+/* 站在托盘上头的时候，挑摆件的抽屉一开就先让开 */
+body:has(#bench .bubble.on) #quick.up {
+  opacity: 0;
+  pointer-events: none;
+}
+/* 上一层开着的那一节 */
+#hops button {
+  position: relative;
+}
+#hops .has::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--petal);
+}
+
+/* 手机横着拿：高不够，时间在左、天气在右 */
+@media (max-height: 420px) and (min-width: 560px) {
+  .skies {
+    grid-template-columns: minmax(0, 1fr) 196px;
+    gap: 14px;
+    width: min(560px, calc(100vw - 28px));
+    padding: 10px;
+  }
+  .weather {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 0 0 12px;
+    border-top: 0;
+    border-left: 2px dotted var(--line);
+  }
+  :is(.airs, .seasons) {
+    flex: none;
+  }
+}

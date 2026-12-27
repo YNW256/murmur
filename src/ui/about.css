@@ -1,0 +1,959 @@
+/* 简介：一页纸，纸上开一扇窗，窗里是真的草地。纸的大小分两档：宽敞的一格格摊开，小屏的横着排一行 */
+#about:not(.on) {
+  display: none;
+}
+#about {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 46fr) minmax(0, 54fr);
+  visibility: hidden;
+  pointer-events: none;
+  color: var(--strong);
+  user-select: none;
+  -webkit-user-select: none;
+  &.on {
+    visibility: visible;
+  }
+  & .paper {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--g-paper, var(--paper)), var(--g-paper2, var(--paper2)));
+    pointer-events: auto;
+  }
+  & .leaf {
+    position: relative;
+    container: leaf / size;
+    pointer-events: auto;
+    transition: opacity 0.18s;
+  }
+  & .pane {
+    position: relative;
+    margin: 26px 26px 26px 0;
+    border-radius: 34px;
+    transition: opacity 0.18s;
+  }
+  /* 窗还关着：和纸同一套颜色、底纹，深一点，正中是开场那条进度条 */
+  & .shutter {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: auto;
+    background: linear-gradient(var(--field), var(--track));
+    transition: opacity 0.7s ease-in-out;
+    & .motifs {
+      border-radius: inherit;
+    }
+    &.gone {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+  &.off :is(.leaf, .pane) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  &.off .paper {
+    pointer-events: none;
+  }
+}
+
+/* ---------- 纸 ---------- */
+#about .sheets,
+#about footer {
+  position: absolute;
+  left: var(--l);
+  right: var(--r);
+}
+#about .leaf {
+  --l: clamp(32px, 6.2vw, 108px);
+  --r: clamp(28px, 3.8vw, 64px);
+  --t: clamp(28px, 6.4vh, 64px);
+  --b: clamp(22px, 3.6vh, 36px);
+  --foot: 50px;
+  --gap: clamp(14px, 2.6vh, 26px);
+  --h2: clamp(30px, 3.1vw, 44px);
+}
+#about .sheets {
+  top: var(--t);
+  bottom: calc(var(--b) + var(--foot) + var(--gap));
+}
+#about .page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  visibility: hidden;
+  &.on {
+    visibility: visible;
+  }
+  & h1 {
+    --hang: 0.3em;
+    margin-top: auto;
+    font-size: clamp(56px, 6.9vw, 112px);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    & svg {
+      display: block;
+      width: 4.4em;
+      /* M 的主笔对着下面文字的左缘，起笔那一撇悬在外面：照外框对齐的话，看着像往里缩了 */
+      margin-left: calc(var(--hang) * -1);
+      overflow: visible;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      /* 照着写字的先后，一笔写完。多留的那点空，免得起笔先冒出一个圆点 */
+      stroke-dasharray: 1 1.1;
+      animation: write 1.7s var(--wait) cubic-bezier(0.45, 0.1, 0.3, 1) backwards;
+    }
+    & em {
+      display: block;
+      margin-bottom: clamp(8px, 3.8cqh + 1px, 40px);
+      line-height: 1.2;
+      font-size: 0.24em;
+      font-style: normal;
+      letter-spacing: 0.32em;
+      color: var(--soft);
+    }
+  }
+  & h2 {
+    margin: 0 0 clamp(12px, 2.4vh, 24px);
+    font-size: var(--h2);
+    font-weight: 900;
+    line-height: 1.2;
+  }
+  & p span {
+    display: inline-block;
+  }
+  /* 名字是一组，介绍是一组：组里挨着，组间空开一大截。空多少跟着纸的高矮走 */
+  & .lead {
+    margin: clamp(12px, 16cqh - 20px, 132px) 0 auto;
+    font-size: clamp(17px, 11px + 1.5cqw, 24px);
+    line-height: 1.65;
+    letter-spacing: 0.02em;
+  }
+}
+
+@keyframes write {
+  from {
+    stroke-dashoffset: 1.05;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #about :is(.page h1 svg, .nudge span) {
+    animation: none;
+  }
+}
+
+/* ---------- 一格格的图 ---------- */
+#about .shots {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 12px;
+  & button {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    transition:
+      scale var(--pop-t) var(--pop),
+      background 0.15s,
+      outline-width 0.12s;
+  }
+  & img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+#about .scenes {
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  max-height: 900px;
+  & button {
+    border-radius: 20px;
+    outline: 0 solid var(--pick);
+  }
+  & img {
+    object-fit: cover;
+    border-radius: inherit;
+  }
+  & [data-id] span {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    padding: 2px 11px 3px;
+    border-radius: 99px;
+    background: var(--g-bar, var(--bar));
+    color: var(--barInk);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  & button[aria-pressed="true"] {
+    outline-width: 5px;
+  }
+}
+#about .things {
+  grid-template: repeat(4, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 860px;
+  & button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 4px 7px;
+    border-radius: 22px;
+  }
+  & img {
+    flex: 1;
+    min-height: 0;
+    object-fit: contain;
+  }
+  & [data-id] span {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  & button[aria-pressed="true"] {
+    background: var(--pick);
+    color: var(--on);
+  }
+}
+/* 一共多少：在标题那一行的右头，格子里只放图 */
+#about .shots .total {
+  position: absolute;
+  /* 和标题的字对着中线。标题的字号见上面的 h2 */
+  top: calc(var(--h2) * 0.6 - 20px);
+  right: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  height: 40px;
+  padding: 0 9px 0 17px;
+  border-radius: 99px;
+  background: var(--field);
+  color: var(--strong);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  & b {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--mainD);
+  }
+  & svg {
+    width: 19px;
+    height: 19px;
+    margin-left: -3px;
+    color: var(--mute);
+  }
+}
+
+/* ---------- 技术：一行一样 ---------- */
+#about .tech {
+  flex: 1;
+  min-height: 0;
+  max-height: 620px;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: clamp(2px, 1vh, 10px);
+  margin: 0 -16px;
+  & button {
+    display: grid;
+    grid-template-columns: 66px 1fr;
+    align-content: center;
+    align-items: center;
+    padding: 0 18px;
+    border-radius: 24px;
+    text-align: left;
+    transition: background 0.15s;
+  }
+  & i {
+    grid-row: span 2;
+    width: 42px;
+    height: 42px;
+    color: var(--mainD);
+    transition: color 0.15s;
+  }
+  & b {
+    font-size: 21px;
+    font-weight: 900;
+    line-height: 1.4;
+  }
+  & p {
+    font-size: 16.5px;
+    color: var(--soft);
+  }
+  & button[aria-pressed="true"] {
+    background: var(--pick);
+    color: var(--on);
+    & :is(i, p) {
+      color: var(--on);
+    }
+  }
+}
+#about .hint {
+  display: none;
+}
+@media (hover: hover) {
+  #about .scenes [data-id]:hover {
+    scale: 1.04;
+    z-index: 1;
+  }
+  #about .things [data-id]:hover {
+    scale: 1.06;
+    z-index: 1;
+  }
+  #about .shots .total:hover {
+    background: var(--track);
+  }
+  #about .tech button:hover:not([aria-pressed="true"]) {
+    background: var(--field);
+  }
+}
+
+/* ---------- 底下一条 ---------- */
+#about footer {
+  bottom: var(--b);
+  height: var(--foot);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  & .arrow {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    padding: 11px;
+    border-radius: 50%;
+    background: var(--track);
+    transition:
+      background 0.15s,
+      opacity 0.2s;
+    &:hover {
+      background: var(--line);
+    }
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+  & .marks {
+    display: flex;
+    & button {
+      padding: 12px 5px;
+    }
+    & i {
+      display: block;
+      width: 10px;
+      height: 10px;
+      border-radius: 99px;
+      background: var(--track);
+      transition:
+        width var(--pop-t) var(--pop),
+        background 0.2s;
+    }
+    & button[aria-current="true"] i {
+      width: 28px;
+      background: var(--main);
+    }
+  }
+  & .enter {
+    margin-left: auto;
+    height: 100%;
+    padding: 0 26px;
+    border-radius: 99px;
+    font-size: 18px;
+    font-weight: 800;
+    white-space: nowrap;
+    background: var(--pick);
+    color: var(--on);
+    transition: scale 0.12s;
+    &:active {
+      scale: 0.94;
+    }
+  }
+}
+
+/* ---------- 窗底下：现在是哪一样，能拿它做什么；技术那一页是读数 ---------- */
+#about .acts {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 20px;
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 8px;
+  border-radius: 99px;
+  background: var(--g-bar, var(--bar));
+  color: var(--ink);
+  white-space: nowrap;
+  pointer-events: auto;
+  &:empty {
+    display: none;
+  }
+  & > b {
+    padding: 0 12px 0 16px;
+    font-size: 17px;
+  }
+  & button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 99px;
+    font-size: 16px;
+    background: var(--field);
+    transition: background 0.15s;
+    & i {
+      flex: none;
+      width: 22px;
+      height: 22px;
+      margin-left: -5px;
+    }
+  }
+  & button:hover {
+    background: var(--track);
+  }
+  & button:is(.main, [aria-pressed="true"]) {
+    background: var(--pick);
+    color: var(--on);
+  }
+  & button.main:hover {
+    background: var(--pickL);
+  }
+  & .num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+#about .hours {
+  gap: 12px;
+  height: 58px;
+  padding: 0 24px;
+}
+#about .faces {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  width: 330px;
+  padding: 13px 24px 18px;
+  border-radius: 28px;
+  font-size: 15px;
+  color: var(--soft);
+  & .row {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+  }
+  & .num {
+    font-size: 20px;
+    color: var(--ink);
+    &:last-child {
+      font-size: 16px;
+      color: inherit;
+    }
+  }
+  & span:not(:first-child) {
+    margin-left: auto;
+  }
+}
+#about .stack {
+  display: flex;
+  gap: 3px;
+  height: 12px;
+  text-decoration: none;
+  & i {
+    flex: 0 1 0;
+    min-width: 5px;
+    border-radius: 99px;
+    transition: flex-grow 0.14s linear;
+  }
+}
+#about .hours {
+  & .num {
+    min-width: 2.7em;
+    padding: 0;
+    font-size: 20px;
+  }
+  & .face {
+    width: 28px;
+    height: 28px;
+    color: var(--mainD);
+  }
+  & .day {
+    position: relative;
+    width: 150px;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--track);
+    & i {
+      position: absolute;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      margin: -9px;
+      border-radius: 50%;
+      background: var(--main);
+    }
+  }
+}
+#about .weathers button {
+  background: none;
+  &:hover {
+    background: var(--field);
+  }
+  & i {
+    width: 26px;
+    height: 26px;
+  }
+}
+#about .data {
+  display: block;
+  width: 330px;
+  padding: 14px 22px 16px;
+  border-radius: 28px;
+  font-size: 14px;
+  color: var(--soft);
+  & .head {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+  & .big {
+    min-width: 1.2em;
+    font-size: 44px;
+    font-weight: 900;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  & canvas {
+    flex: 1;
+    min-width: 0;
+    align-self: stretch;
+    height: 48px;
+    margin-left: 10px;
+  }
+  & .facts {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    margin-top: 10px;
+  }
+  & .num {
+    display: block;
+    padding: 0;
+    font-size: 16px;
+    color: var(--ink);
+  }
+}
+
+/* ---------- 线框和成品的分界 ---------- */
+#about .split {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 44px;
+  margin-left: -22px;
+  cursor: ew-resize;
+  touch-action: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s,
+    visibility 0s 0.2s;
+  &.on {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.2s;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 20px;
+    background: var(--g-bar, var(--bar));
+  }
+  & i {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    padding: 9px;
+    border-radius: 50%;
+    background: var(--g-bar, var(--bar));
+    color: var(--barInk);
+  }
+  &:active i {
+    background: var(--pick);
+    color: var(--on);
+  }
+}
+#about .nudge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(18px, 5%, 34px);
+  text-align: center;
+  font-size: clamp(17px, 1.5vw, 21px);
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 7px;
+  filter: drop-shadow(0 0 7px rgb(28 74 48 / 0.42));
+  transition:
+    opacity 0.9s ease-in-out,
+    translate 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  &.on {
+    opacity: 1;
+    translate: 0;
+    & span {
+      animation: glint 2.9s linear infinite;
+    }
+  }
+  /* 一道亮光慢慢扫过去 */
+  & span {
+    background: linear-gradient(105deg, #ffffffa6 38%, #fff 50%, #ffffffa6 62%) 100% 0 / 320% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+}
+@keyframes glint {
+  from {
+    background-position: 100% 0;
+  }
+  70%,
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* ---------- 竖着的屏幕：窗在上面，纸在下面 ---------- */
+@media (max-aspect-ratio: 1/1) {
+  #about {
+    grid-template: minmax(0, 42fr) minmax(0, 58fr) / minmax(0, 1fr);
+    & .pane {
+      order: -1;
+      margin: calc(12px + env(safe-area-inset-top)) 12px 0;
+      border-radius: 34px;
+    }
+    & .leaf {
+      --l: clamp(32px, 9vw, 84px);
+      --r: clamp(28px, 7vw, 64px);
+      --t: 26px;
+      --b: calc(16px + env(safe-area-inset-bottom));
+    }
+    & .page h1 {
+      font-size: min(11.4vw, 112px);
+    }
+  }
+}
+/* 手机竖着：纸上的东西横着排成一行，矮矮一条就够，多出来的都给窗 */
+@media (max-width: 599px) and (max-aspect-ratio: 1/1) {
+  #about {
+    grid-template-rows: minmax(0, 1fr) clamp(272px, 47%, 336px);
+    & .leaf {
+      --l: 28px;
+      --r: 24px;
+      --t: 18px;
+      --b: calc(14px + env(safe-area-inset-bottom));
+    }
+    & .acts {
+      bottom: 12px;
+    }
+    & .page h1 {
+      --hang: 0.27em;
+      font-size: min(16vw, 76px);
+    }
+    /* 左边空得少，悬不出去那么多，文字也往里让一点 */
+    & .page:has(> h1) {
+      padding-left: 7px;
+    }
+  }
+}
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  #about {
+    & .pane {
+      margin: 14px 14px 14px 0;
+      margin-right: calc(14px + env(safe-area-inset-right));
+      border-radius: 34px;
+    }
+    & .leaf {
+      --l: calc(30px + env(safe-area-inset-left));
+      --r: 20px;
+      --t: 18px;
+      --b: 16px;
+    }
+    & .acts {
+      bottom: 12px;
+    }
+    & .page h1 {
+      --hang: 0.27em;
+      font-size: 7.2vw;
+    }
+    & .page:has(> h1) {
+      padding-left: 7px;
+    }
+  }
+}
+/* 纸横着宽（平板竖着拿）：格子多排几列 */
+@container leaf (min-aspect-ratio: 1/1) and (min-height: 461px) {
+  #about .scenes {
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  }
+  #about .things {
+    grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+  }
+}
+@container leaf (max-height: 460px) {
+  #about footer {
+    --foot: 44px;
+    & .arrow {
+      width: 42px;
+      height: 42px;
+      padding: 10px;
+    }
+    & .enter {
+      padding: 0 22px;
+      font-size: 17px;
+    }
+  }
+  #about .sheets {
+    bottom: calc(var(--b) + 44px + 12px);
+  }
+  #about .page {
+    --h2: 26px;
+    & h2 {
+      margin-bottom: 10px;
+    }
+    & .lead {
+      line-height: 1.55;
+    }
+  }
+  /* 横着滑的一行，两头伸到纸边；一共多少挪到标题那一行 */
+  #about .shots {
+    display: flex;
+    gap: 10px;
+    margin: 0 calc(var(--r) * -1) 0 calc(var(--l) * -1);
+    padding: 6px var(--r) 6px var(--l);
+    overflow: auto hidden;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    scroll-padding: 0 var(--l);
+    & [data-id] {
+      flex: none;
+      height: 100%;
+      scroll-snap-align: start;
+    }
+  }
+  #about .scenes [data-id] {
+    aspect-ratio: 4 / 3;
+    max-height: 170px;
+  }
+  #about .things [data-id] {
+    aspect-ratio: 0.86;
+    max-height: 160px;
+  }
+  /* 图一直排到纸边，这一颗往里让 */
+  #about .shots .total {
+    height: 34px;
+    top: calc(var(--h2) * 0.6 - 17px);
+  }
+  #about .tech {
+    flex: none;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0 -8px;
+    & button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: clamp(70px, 31cqh, 108px);
+      padding: 0;
+      border-radius: 22px;
+    }
+    & i {
+      width: clamp(32px, 12.5cqh, 42px);
+      height: clamp(32px, 12.5cqh, 42px);
+    }
+    & b {
+      font-size: 13.5px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    & p {
+      display: none;
+    }
+  }
+  #about .hint {
+    display: block;
+    margin-top: clamp(10px, 6.5cqh, 24px);
+    font-size: 16px;
+    text-align: center;
+    color: var(--soft);
+  }
+}
+/* 窗窄，底下那一条也窄一点 */
+@media (max-width: 480px), (max-height: 460px) {
+  #about .acts {
+    padding: 6px;
+    & > b {
+      padding: 0 6px 0 14px;
+      font-size: 16px;
+    }
+    & button {
+      height: 40px;
+      padding: 0 16px;
+    }
+    & .another {
+      width: 40px;
+      padding: 0;
+      justify-content: center;
+      & span {
+        display: none;
+      }
+      & i {
+        margin: 0;
+      }
+    }
+  }
+  #about .hours {
+    height: 48px;
+    gap: 10px;
+    padding: 0 18px;
+    & .num {
+      font-size: 18px;
+    }
+    & .day {
+      width: 120px;
+    }
+  }
+  #about .faces {
+    gap: 6px;
+    width: 290px;
+    padding: 9px 20px 14px;
+    font-size: 14px;
+    & .num {
+      font-size: 18px;
+    }
+    & .stack {
+      height: 10px;
+    }
+  }
+  #about .data {
+    width: 290px;
+    padding: 10px 18px 12px;
+    & .big {
+      font-size: 34px;
+    }
+    & canvas {
+      height: 36px;
+    }
+    & .facts {
+      margin-top: 6px;
+    }
+  }
+}
+
+/* 窗里只有草地：几处按钮都不露出来 */
+.about :is(#tools, #dock, #quick) {
+  visibility: hidden !important;
+}
+
+/* 最窄的手机：“进入”不出纸边 */
+@media (max-width: 350px) {
+  #about {
+    & .leaf {
+      --l: 20px;
+      --r: 16px;
+    }
+    & footer {
+      gap: 8px;
+      & .marks button {
+        padding: 12px 4px;
+      }
+      & .enter {
+        padding: 0 18px;
+      }
+    }
+  }
+}
+/* 横着但不宽：纸只有三百来宽，页脚收紧，“进入”不压到窗上；介绍一句占一行，不在词中间断开 */
+@media (max-width: 860px) and (min-aspect-ratio: 1/1) {
+  #about {
+    & .leaf {
+      --l: calc(24px + env(safe-area-inset-left));
+      --r: 16px;
+    }
+    & footer {
+      gap: 6px;
+      & .arrow {
+        width: 38px;
+        height: 38px;
+        padding: 9px;
+      }
+      & .enter {
+        padding: 0 17px;
+        font-size: 16px;
+      }
+    }
+    & .page .lead {
+      font-size: clamp(13px, 2.1vw, 17px);
+      letter-spacing: 0;
+    }
+  }
+}
+/* 小手机横过来 */
+@media (max-width: 700px) and (min-aspect-ratio: 1/1) {
+  #about {
+    & .leaf {
+      --l: 20px;
+      --r: 12px;
+    }
+    & footer .arrow {
+      width: 34px;
+      height: 34px;
+      padding: 7px;
+    }
+    & footer .enter {
+      padding: 0 13px;
+      font-size: 15px;
+    }
+  }
+}
+/* 点小，按得着的地方大：上下放到 46，左右挨着 */
+@media (pointer: coarse) {
+  #about footer .marks button {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -6px 0;
+    }
+  }
+}
+@media (pointer: coarse) and (min-width: 640px),
+  (pointer: coarse) and (min-width: 375px) and (max-aspect-ratio: 1/1) {
+  #about footer .marks button {
+    padding: 12px 7px;
+  }
+}

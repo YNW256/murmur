@@ -1,0 +1,119 @@
+/* 正在备下一处场景的那朵小花，只出现在两个地方，见 loading.ts */
+#loading {
+  /* 整朵多大 */
+  --d: 23px;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: loading-in var(--pop-t) var(--pop);
+  & span {
+    position: relative;
+    display: block;
+    width: var(--d);
+    height: var(--d);
+    max-width: none;
+    margin: 0;
+    overflow: visible;
+    opacity: 1;
+    animation: flower-turn 7s cubic-bezier(0.62, -0.08, 0.18, 1.16) infinite;
+  }
+  /* 一片花瓣：根在花心，朝外长 */
+  & span i {
+    position: absolute;
+    left: 50%;
+    bottom: calc(50% + var(--d) * 0.03);
+    width: calc(var(--d) * 0.34);
+    height: calc(var(--d) * 0.48);
+    margin-left: calc(var(--d) * -0.17);
+    border-radius: 50%;
+    background: currentColor;
+    transform-origin: 50% calc(100% + var(--d) * 0.03);
+    rotate: calc(var(--i) * 72deg);
+    animation: petal 1.4s var(--late) infinite backwards;
+  }
+  & span i.open {
+    animation: petal-open 0.3s ease-out forwards;
+  }
+}
+/* 在卡片的图上：垫一块圆的纸，和界面上别的圆按钮一样 */
+#loading.on-card {
+  width: 40px;
+  height: 40px;
+  margin: -20px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--strong);
+}
+/* 在“预设”按钮上：占原来那个图标的位置，颜色也跟着它 */
+#side #loading {
+  left: 9.5px;
+  top: 0;
+  bottom: 0;
+  width: 23px;
+}
+#side .waiting > svg {
+  opacity: 0;
+}
+@keyframes loading-in {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+/* 整朵一格一格地转，一格是一片花瓣。每一格都照上面那条曲线走：慢慢起步，快快转过去，过头一点点再回来 */
+@keyframes flower-turn {
+  20% {
+    rotate: 72deg;
+  }
+  40% {
+    rotate: 144deg;
+  }
+  60% {
+    rotate: 216deg;
+  }
+  80% {
+    rotate: 288deg;
+  }
+  100% {
+    rotate: 360deg;
+  }
+}
+/* 三层深浅：备好的最深；没备好的底子很淡，挨个亮过去，亮得快、淡得慢。大小几乎不动 */
+@keyframes petal {
+  0% {
+    scale: 0.94;
+    opacity: 0.2;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  22% {
+    scale: 1;
+    opacity: 0.72;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.5, 1);
+  }
+  92%,
+  100% {
+    scale: 0.94;
+    opacity: 0.2;
+  }
+}
+@keyframes petal-open {
+  0% {
+    scale: 0.94;
+    opacity: 0.5;
+  }
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #loading,
+  #loading span,
+  #loading span i {
+    animation: none;
+  }
+  #loading span i:not(.open) {
+    opacity: 0.2;
+  }
+}

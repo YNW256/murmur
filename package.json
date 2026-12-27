@@ -1,0 +1,25 @@
+{
+  "name": "murmur",
+  "version": "0.5.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Murmur 茸茸：参数化植被、建筑生成与实时交互的浏览器原型",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "examples": "node scripts/examples.mjs",
+    "check": "node scripts/registry.mjs && tsc -p .",
+    "format": "prettier --write \"src/**/*.ts\" \"scripts/*.mjs\" \"tests/*.mjs\" \"tools/*.mjs\"",
+    "test": "node tests/run.mjs"
+  },
+  "dependencies": {
+    "three": "0.185.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "@types/three": "0.185.0",
+    "esbuild": "^0.28.0",
+    "prettier": "^3.9.0",
+    "typescript": "^5.9.0"
+  }
+}

@@ -1,0 +1,4287 @@
+:root {
+  color-scheme: light;
+  /* 界面的颜色跟着钟点走，由 theme.ts 一样样写上来；这里是它还没开始之前的，和上午十点一样 */
+  --paper: #fbfdff;
+  --paper2: #edf7fb;
+  --field: #e6f2f7;
+  --track: #cfe4ec;
+  --line: #bcd6e1;
+  --off: #b9cfd9;
+  --card: #ffffff;
+  --photo: #ffffff;
+  --ink: #2a4453;
+  --soft: #5f7f90;
+  --mute: #9fb8c4;
+  --strong: #2f7092;
+  --spine: #d3ecf7;
+  --spine2: #dff3ee;
+  --spineInk: #3d7893;
+  --spineHi: #eaf6fb;
+  --spineDim: #a3cadb;
+  --bar: #fbfdff;
+  --barInk: #3c6478;
+  --pick: #ffe06b;
+  --pickL: #fff0b3;
+  --on: #2a4453;
+  --main: #57bd86;
+  --mainD: #3f9f6d;
+  --onMain: #ffffff;
+  --solid: #3a86a8;
+  --solidHi: #4c9abd;
+  --onSolid: #ffffff;
+  --petal: #ff9fb3;
+  --petalD: #e8748f;
+  --petalL: #ffe0e7;
+  --petalInk: #b04a66;
+  --tile: #d3e9e5;
+  --motif: #dceef5;
+  --hole: var(--spine);
+  /* 画面上那几个小按钮多大 */
+  --btn: 42px;
+}
+* {
+  box-sizing: border-box;
+}
+/* 手机上连点两下按钮，浏览器会把整页放大；这里自己管缩放，不要它插手 */
+html {
+  touch-action: pan-x pan-y;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  /* 手机浏览器上下那两条、电脑上 Safari 的顶栏，都照网页底色着色 */
+  background: var(--g-spine, var(--spine));
+  color: var(--ink);
+  font:
+    400 15px/1.35 "Caodi Round",
+    "Yuanti SC",
+    "YouYuan",
+    "SF Pro Rounded",
+    "PingFang SC",
+    ui-rounded,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  /* 手机上长按、连点两下，不选字、不跳出放大镜和菜单。能打字的地方除外 */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+input {
+  user-select: text;
+  -webkit-user-select: text;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+button,
+nav,
+header,
+#bench,
+#handle,
+#tools {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+svg {
+  display: block;
+  overflow: visible;
+}
+h1,
+p {
+  margin: 0;
+}
+:focus {
+  outline: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--pick);
+  outline-offset: 2px;
+}
+/* 用 Tab 走到画面上才描边；点过画面再按快捷键不算 */
+body:not(.tabbing) #view:focus-visible {
+  outline: 0;
+}
+#view:focus-visible {
+  outline-offset: -5px;
+  outline-width: 4px;
+  border-radius: 10px;
+}
+#tabs button:focus-visible {
+  border-radius: 20px;
+  outline-offset: -4px;
+  z-index: 3;
+}
+.grp > button:focus-visible,
+button.p:focus-visible {
+  border-radius: 14px;
+  outline-offset: -3px;
+}
+#view,
+#frost {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+#frost {
+  opacity: 0;
+  pointer-events: none;
+}
+.fly {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 9;
+  border: 7px solid #fffdf5;
+  border-radius: 16px;
+  transform-origin: 0 0;
+}
+
+/* ---------- 面板：深绿书脊 + 米色纸面 ---------- */
+#book {
+  position: fixed;
+  z-index: 3;
+  display: grid;
+  background: linear-gradient(var(--g-spine, var(--spine)), var(--g-spine2, var(--spine2)));
+  will-change: transform;
+}
+#sheet {
+  /* 名字再长，也不把里面的东西撑出纸边 */
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  display: grid;
+  /* 标题、预设页的一排组名、内容 */
+  grid-template-rows: auto auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(var(--g-paper, var(--paper)), var(--g-paper2, var(--paper2)));
+}
+#tabs {
+  position: relative;
+  display: flex;
+}
+#ink {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  z-index: 2;
+  pointer-events: none;
+  --hole: var(--paper);
+  color: var(--strong);
+}
+#tabs button,
+#ink > span {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-width: 0;
+}
+#tabs button {
+  color: var(--spineInk);
+}
+#tabs .ti {
+  width: 32px;
+  height: 32px;
+  transition:
+    scale var(--pop-t) var(--pop),
+    translate var(--pop-t) var(--pop);
+}
+#tabs b {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 17px;
+  transition: color 0.16s;
+  white-space: nowrap;
+}
+#tabs button::after,
+#ink > span::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--petal);
+  box-shadow: 0 0 0 2.5px var(--hole);
+  margin: var(--dy) 0 0 13px;
+  scale: 0;
+  transition:
+    scale var(--pop-t) var(--pop),
+    box-shadow 0.16s;
+}
+#tabs button.has::after,
+#ink > .has::after {
+  scale: 1;
+}
+@media (hover: hover) {
+  #tabs button:hover .ti {
+    scale: 1.1;
+  }
+  #tabs button:hover b {
+    color: var(--spineInk);
+  }
+}
+#tabs button:active .ti {
+  scale: 0.88;
+}
+#ink .on .ti {
+  scale: 1.3;
+}
+.folded #ink {
+  opacity: 0;
+}
+#bump {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  --bump: color-mix(in oklab, var(--paper2) var(--at, 10%), var(--paper));
+  background: var(--bump);
+}
+#bump::before,
+#bump::after {
+  content: "";
+  position: absolute;
+  width: var(--q);
+  height: var(--q);
+  pointer-events: none;
+}
+#bump {
+  transition: scale var(--pop-t) var(--pop);
+}
+.folded #bump {
+  scale: var(--in);
+  transition: scale 0.16s ease-in;
+}
+#ink {
+  transition: opacity 0.14s;
+}
+/* 分类图标：平时单色，选中后上色 */
+.m {
+  fill: currentColor;
+  transition: fill 0.22s;
+}
+.l {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.22s;
+}
+.m.s {
+  fill: color-mix(in srgb, currentColor 52%, var(--hole));
+}
+.l.s {
+  stroke: color-mix(in srgb, currentColor 52%, var(--hole));
+}
+.m.s2 {
+  fill: color-mix(in srgb, currentColor 74%, var(--hole));
+}
+.m.d,
+.m.cut {
+  fill: var(--hole);
+}
+.tint {
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+.cl {
+  stroke: var(--hole);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+.mono,
+.full {
+  transition: opacity 0.22s;
+}
+.full {
+  opacity: 0;
+}
+#ink {
+  & .m {
+    fill: var(--c);
+  }
+  & .l {
+    stroke: var(--c);
+  }
+  & .tint {
+    opacity: 1;
+  }
+  & .cl {
+    stroke: #0000;
+  }
+  & .mono {
+    opacity: 0;
+  }
+  & .full {
+    opacity: 1;
+  }
+}
+.a1,
+.a2,
+.a3,
+.mono,
+.full,
+.w1,
+.w2,
+.w3,
+.gh,
+.gp,
+.gt,
+.gz1,
+.gz2,
+.gk,
+.gr {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.t-grass .a1,
+.t-grass .a2,
+.t-grass .a3,
+.sc-shade .a1 {
+  transform-origin: 50% 100%;
+}
+.go .t-grass .a1 {
+  animation: sway 1s ease-in-out;
+}
+.go .t-grass .a2 {
+  animation: sway 1s 0.05s ease-in-out;
+}
+.go .t-grass .a3 {
+  animation: sway 1s 0.1s ease-in-out;
+}
+.dabs > * {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.dabs :nth-child(2) {
+  animation-delay: 0.07s !important;
+}
+.dabs :nth-child(3) {
+  animation-delay: 0.14s !important;
+}
+.dabs :nth-child(4) {
+  animation-delay: 0.21s !important;
+}
+.go .t-ground .a1 {
+  animation: lift 0.7s var(--pop);
+}
+.go .t-ground .a2 {
+  animation: lift 0.7s 0.05s var(--pop);
+}
+.t-touch .a1,
+.t-touch .a2 {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.cutline {
+  stroke: var(--hole) !important;
+}
+#ink .cutline {
+  stroke: #dd7892 !important;
+}
+.go .t-touch .a1 {
+  animation: pet 1s ease-in-out;
+}
+.go .t-touch .a2 {
+  animation: sway 1s ease-in-out;
+}
+.go .t-trial :is(.a1, .a2) {
+  animation: fizz 0.9s ease-in-out;
+}
+.go .t-trial .a2 {
+  animation-delay: 0.12s;
+}
+@keyframes fizz {
+  45% {
+    translate: 0 -5px;
+  }
+}
+.go .t-env .a1 {
+  animation: rays var(--soft-t) var(--soft);
+}
+@keyframes pet {
+  25% {
+    translate: -6px 1px;
+    rotate: 4deg;
+  }
+  70% {
+    translate: 6px 1px;
+    rotate: -4deg;
+  }
+}
+@keyframes sway {
+  20% {
+    rotate: -9deg;
+  }
+  48% {
+    rotate: 8deg;
+  }
+  72% {
+    rotate: -4deg;
+  }
+}
+@keyframes dab {
+  0% {
+    scale: 0;
+  }
+}
+@keyframes lift {
+  0% {
+    translate: 0 -7px;
+  }
+}
+@keyframes turn {
+  0% {
+    rotate: -144deg;
+  }
+}
+@keyframes rays {
+  0% {
+    rotate: -90deg;
+  }
+}
+
+#fold {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  z-index: 2;
+}
+#fold svg {
+  width: 20px;
+  height: 20px;
+  transition: rotate var(--pop-t) var(--pop);
+}
+#fold i {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition:
+    background 0.15s,
+    scale var(--pop-t) var(--pop);
+}
+#fold:active i {
+  scale: 0.86;
+}
+
+/* 靠右的本子 */
+[data-mode="side"] #book {
+  right: 14px;
+  top: 14px;
+  bottom: 14px;
+  width: var(--book, 400px);
+  grid-template-columns: 84px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) 70px;
+  border-radius: 32px;
+  padding: 7px 7px 7px 0;
+}
+[data-mode="side"] #sheet {
+  grid-area: 1/2/3/3;
+  border-radius: 26px;
+}
+/* 窗口矮的时候先缩图标，留出字和下一个图标之间的空，不然看着像在说下一个 */
+[data-mode="side"] #tabs {
+  grid-area: 1/1;
+  min-height: 0;
+  --dy: 6px;
+  --text: 17px;
+  container-type: size;
+}
+[data-mode="side"] #tabs .ti {
+  --size: clamp(16px, calc(100cqh / var(--n, 10) - var(--text) - 11px), 32px);
+  width: var(--size);
+  height: var(--size);
+}
+[data-mode="side"] :is(#tabs button, #ink > span) {
+  gap: 1px;
+}
+[data-mode="side"] #tabs,
+[data-mode="side"] #ink {
+  flex-direction: column;
+  justify-content: center;
+  padding: 36px 0 10px;
+  gap: 1px;
+}
+[data-mode="side"] #tabs button,
+[data-mode="side"] #ink > span {
+  flex: 0 1 76px;
+  min-height: 0;
+  width: 100%;
+}
+[data-mode="side"] #bump {
+  --in: 0 1;
+  transform-origin: 100% 50%;
+  left: 9px;
+  right: -1px;
+  border-radius: 25px 0 0 25px;
+  --q: 18px;
+}
+[data-mode="side"] #bump::before {
+  right: 0;
+  top: -18px;
+  border-bottom-right-radius: 18px;
+  box-shadow: 6px 6px 0 6px var(--bump);
+  clip-path: inset(0);
+}
+[data-mode="side"] #bump::after {
+  right: 0;
+  bottom: -18px;
+  border-top-right-radius: 18px;
+  box-shadow: 6px -6px 0 6px var(--bump);
+  clip-path: inset(0);
+}
+/* 选中的图标往上长大，不压到自己的字 */
+[data-mode="side"] #ink .on .ti {
+  scale: 1.22;
+  translate: -2px 0;
+  transform-origin: 50% 92%;
+}
+[data-mode="side"] #fold {
+  grid-area: 2/1;
+  color: var(--spineInk);
+  font-size: 13px;
+}
+[data-mode="side"] #fold i {
+  background: var(--spineHi);
+}
+[data-mode="side"].folded #fold svg {
+  rotate: 180deg;
+}
+@media (hover: hover) {
+  [data-mode="side"] #fold:hover i {
+    background: var(--pick);
+    color: var(--on);
+  }
+}
+[data-mode="side"] #grip {
+  display: none;
+}
+.short[data-mode="side"] #tabs,
+.short[data-mode="side"] #ink {
+  padding: 32px 0 6px;
+  gap: 0;
+}
+.short[data-mode="side"] #tabs {
+  --text: 14px;
+}
+.short[data-mode="side"] :is(#tabs, #ink) b {
+  font-size: 12.5px;
+  line-height: 14px;
+}
+.short[data-mode="side"] #ink .on .ti {
+  scale: 1.16;
+}
+.short[data-mode="side"] #book {
+  grid-template-rows: minmax(0, 1fr) 58px;
+}
+.short[data-mode="side"] #bump {
+  --q: 14px;
+  border-radius: 19px 0 0 19px;
+}
+.short[data-mode="side"] #bump::before {
+  top: -14px;
+  border-bottom-right-radius: 14px;
+}
+.short[data-mode="side"] #bump::after {
+  bottom: -14px;
+  border-top-right-radius: 14px;
+}
+.squat[data-mode="side"] :is(#tabs, #ink, #fold) b {
+  display: none;
+}
+.squat[data-mode="side"] #tabs .ti {
+  --size: clamp(16px, calc(100cqh / var(--n, 10) - 8px), 28px);
+}
+/* 从下面拉起来的本子 */
+[data-mode="bottom"] #book {
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 16px 58px minmax(0, 1fr);
+  border-radius: 28px;
+  padding: 0 7px 7px;
+  touch-action: none;
+}
+/* 预设只有一页，没有标签，那一排就不留空 */
+[data-mode="bottom"] #book:has(> #tabs[hidden]) {
+  grid-template-rows: 0 0 minmax(0, 1fr);
+  padding: 7px;
+  & #fold {
+    top: 21px;
+  }
+  /* 外框四边一样宽，里外的圆角才同心：28 减 7 */
+  & #sheet {
+    border-radius: 21px;
+  }
+  /* 拖的那一小条浮在纸上，不另占一条 */
+  & #grip {
+    grid-area: 3/1;
+    align-self: start;
+    z-index: 2;
+    height: 20px;
+  }
+  & #grip::after {
+    inset: -7px 32% -4px;
+  }
+  & #grip i {
+    top: 8px;
+    height: 4px;
+    background: var(--line);
+  }
+}
+[data-mode="bottom"] #sheet {
+  grid-area: 3/1;
+  border-radius: 22px;
+  touch-action: auto;
+}
+[data-mode="bottom"] #tabs {
+  grid-area: 2/1;
+  --dy: 1px;
+}
+[data-mode="bottom"] #tabs,
+[data-mode="bottom"] #ink {
+  padding: 0 38px;
+}
+[data-mode="bottom"] #tabs button,
+[data-mode="bottom"] #ink > span {
+  flex: 1 1 0;
+}
+[data-mode="bottom"] #tabs .ti {
+  width: 29px;
+  height: 29px;
+}
+[data-mode="bottom"] #tabs b {
+  font-size: 13px;
+  line-height: 15px;
+}
+[data-mode="bottom"] #ink .on .ti {
+  translate: 0 -4px;
+}
+[data-mode="bottom"] #bump {
+  --in: 1 0;
+  transform-origin: 50% 100%;
+  top: -2px;
+  bottom: -1px;
+  border-radius: 19px 19px 0 0;
+  --q: 15px;
+}
+[data-mode="bottom"] #bump::before {
+  left: calc(var(--q) * -1);
+  bottom: 1px;
+  border-bottom-right-radius: var(--q);
+  box-shadow: 6px 6px 0 6px var(--bump);
+  clip-path: inset(0);
+}
+[data-mode="bottom"] #bump::after {
+  right: calc(var(--q) * -1);
+  bottom: 1px;
+  border-bottom-left-radius: var(--q);
+  box-shadow: -6px 6px 0 6px var(--bump);
+  clip-path: inset(0);
+}
+[data-mode="bottom"] #fold {
+  position: absolute;
+  right: 20px;
+  top: 88px;
+  color: var(--strong);
+}
+[data-mode="bottom"] #fold i {
+  background: var(--field);
+}
+[data-mode="bottom"] #fold svg {
+  rotate: 90deg;
+}
+[data-mode="bottom"] #fold b {
+  display: none;
+}
+@media (hover: hover) {
+  [data-mode="bottom"] #fold:hover i {
+    background: var(--pick);
+    color: var(--on);
+  }
+}
+[data-mode="bottom"].folded #fold {
+  visibility: hidden;
+}
+#grip {
+  grid-area: 1/1;
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+}
+#grip::after {
+  content: "";
+  position: absolute;
+  inset: -12px 30% 0;
+}
+#grip i {
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  width: 17px;
+  height: 4.5px;
+  border-radius: 9px;
+  background: var(--spineDim);
+  transition:
+    rotate var(--pop-t) var(--pop),
+    background 0.15s;
+}
+#grip i:first-child {
+  margin-left: -15px;
+  transform-origin: 85% 50%;
+}
+#grip i:nth-child(2) {
+  margin-left: -2px;
+  transform-origin: 15% 50%;
+}
+#grip:hover i {
+  background: var(--pick);
+  color: var(--on);
+}
+.folded #grip i:first-child {
+  rotate: -22deg;
+}
+.folded #grip i:nth-child(2) {
+  rotate: 22deg;
+}
+body:not(.folded) #grip:hover i:first-child {
+  rotate: 16deg;
+}
+body:not(.folded) #grip:hover i:nth-child(2) {
+  rotate: -16deg;
+}
+
+/* ---------- 纸面 ---------- */
+.gate {
+  grid-column: 1/-1;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  margin: 8px 0 2px;
+  padding: 0 9px 0 13px;
+  border-radius: 99px;
+  background: var(--pickL);
+  color: var(--ink);
+  font-size: 13px;
+}
+.gate svg {
+  width: 14px;
+  height: 14px;
+  rotate: -90deg;
+}
+.gate:hover {
+  background: var(--pick);
+  color: var(--on);
+}
+.asleep > .pic {
+  filter: saturate(0.35);
+  opacity: 0.6;
+  transition:
+    filter 0.3s,
+    opacity 0.3s;
+}
+.p > .pic {
+  transition:
+    scale var(--pop-t) var(--pop),
+    filter 0.3s,
+    opacity 0.3s;
+}
+.asleep > .bar::before {
+  filter: saturate(0.25);
+  opacity: 0.6;
+}
+.asleep > .bar s {
+  filter: saturate(0.3);
+}
+.asleep > b {
+  color: var(--mute);
+}
+[data-mode="bottom"] :is(header, #list, #fold) {
+  opacity: var(--show, 1);
+}
+header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 60px;
+  padding: 6px 14px 0 20px;
+}
+[data-mode="bottom"] header {
+  height: 56px;
+  padding: 8px 58px 0 20px;
+}
+h1 {
+  font-size: 23px;
+  line-height: 34px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+h1 span {
+  display: inline-block;
+}
+#chg {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 11px 0 7px;
+  border-radius: 99px;
+  background: var(--petalL);
+  color: var(--petalInk);
+  font-size: 13.5px;
+  white-space: nowrap;
+  scale: 0;
+  transform-origin: 0 50%;
+  transition:
+    scale var(--pop-t) var(--pop),
+    background 0.15s,
+    visibility 0s 0.3s,
+    max-width 0s 0.3s,
+    padding 0s 0.3s,
+    margin 0s 0.3s;
+  visibility: hidden;
+}
+/* 没改过就不占地方，名字才写得全；等它缩完了再让出来 */
+#chg:not(.on) {
+  max-width: 0;
+  padding-inline: 0;
+  margin-left: -9px;
+}
+#chg.on {
+  scale: 1;
+  visibility: visible;
+  transition:
+    scale var(--pop-t) var(--pop),
+    background 0.15s;
+}
+#chg:hover {
+  background: var(--petal);
+  color: #fff;
+}
+#chg svg {
+  width: 17px;
+  height: 17px;
+  transition: rotate 0.5s var(--pop);
+}
+#chg:hover svg {
+  rotate: -180deg;
+}
+.dot {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--field);
+  color: var(--strong);
+  transition:
+    scale var(--pop-t) var(--pop),
+    background 0.15s;
+}
+.dot svg {
+  width: 21px;
+  height: 21px;
+}
+@media (hover: hover) {
+  .dot:hover {
+    background: var(--pick);
+    color: var(--on);
+  }
+}
+.dot:active {
+  scale: 0.86;
+}
+#find {
+  position: absolute;
+  right: 14px;
+  top: 15px;
+  width: 36px;
+  height: 36px;
+  border-radius: 99px;
+  background: var(--field);
+  display: flex;
+  overflow: hidden;
+  transition: width var(--soft-t) var(--soft);
+}
+[data-mode="bottom"] #find {
+  right: 62px;
+  top: 13px;
+}
+#find input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  padding: 0 38px 0 17px;
+  opacity: 0;
+  transition: opacity 0.15s;
+  outline: 0;
+}
+#find input::placeholder {
+  color: var(--mute);
+}
+#find .dot {
+  position: absolute;
+  right: 0;
+  top: 0;
+  background: none;
+}
+#find .dot:hover {
+  background: var(--pick);
+  color: var(--on);
+}
+.search #find {
+  width: calc(100% - 34px);
+}
+[data-mode="bottom"] .search #find {
+  width: calc(100% - 82px);
+}
+.search #find input {
+  opacity: 1;
+}
+.search #find:focus-within {
+  box-shadow: inset 0 0 0 3px var(--pick);
+}
+header h1,
+#chg {
+  transition-property: opacity, translate, scale, background;
+}
+header h1 {
+  transition:
+    opacity 0.18s,
+    translate 0.25s;
+}
+.search h1,
+.search #chg {
+  opacity: 0;
+  translate: -14px 0;
+  pointer-events: none;
+}
+/* 标题底下的一排：设置里是分节，预设里是组名 */
+#hops {
+  --l: 0px;
+  --r: 0px;
+  display: flex;
+  flex: none;
+  gap: 1px;
+  padding: 0 12px 8px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #0000, #000 var(--l), #000 calc(100% - var(--r)), #0000);
+  /* 别的页没有组名：不占高度，但格子要留着，内容才还在第三行 */
+  &:empty {
+    padding: 0;
+  }
+  &[data-left] {
+    --l: 34px;
+  }
+  &[data-right] {
+    --r: 34px;
+  }
+  & button {
+    flex: none;
+    padding: 4px 9.5px;
+    border-radius: 99px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--soft);
+    transition:
+      background 0.15s,
+      color 0.15s;
+  }
+  & button[aria-pressed="true"] {
+    background: var(--pick);
+    color: var(--on);
+  }
+}
+@media (hover: hover) {
+  #hops button:hover:not([aria-pressed="true"]) {
+    color: var(--ink);
+    background: var(--field);
+  }
+}
+#list {
+  position: relative;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  /* 没露出来的几行先按大概的高度占着，算准了以后浏览器会自己挪滚动条，不要它挪 */
+  overflow-anchor: none;
+  padding: 0 16px 26px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  --t: 0px;
+  --b: 0px;
+  mask-image: linear-gradient(#0000, #000 var(--t), #000 calc(100% - var(--b)), #0000);
+}
+#list[data-up] {
+  --t: 20px;
+}
+#list[data-down] {
+  --b: 34px;
+}
+/* 换一本时，纸往回收，这一截垫在书签上面跟着收走，见 turnover.ts */
+#under {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  bottom: 7px;
+  border-radius: 26px;
+  background: linear-gradient(var(--g-paper, var(--paper)), var(--g-paper2, var(--paper2)));
+  pointer-events: none;
+}
+#ghost {
+  position: absolute;
+  inset: 0 16px auto 20px;
+  pointer-events: none;
+}
+.grp > button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 9px;
+  height: 46px;
+  text-align: left;
+}
+.grp > button b {
+  flex: none;
+  font-size: 16.5px;
+  font-weight: 700;
+}
+.grp > button > svg:first-child {
+  width: 15px;
+  height: 15px;
+  color: var(--main);
+  transition:
+    color 0.2s,
+    rotate var(--pop-t) var(--pop);
+}
+.grp.open > button > svg:first-child {
+  rotate: 72deg;
+}
+.grp.has > button > svg:first-child {
+  color: var(--petal);
+}
+.grp > button i {
+  position: relative;
+  flex: 1;
+  height: 0;
+}
+.grp > button i::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -2px;
+  height: 4px;
+  background: radial-gradient(circle, var(--line) 1.5px, #0000 1.9px) 0 0/8px 4px repeat-x;
+  transform-origin: 0 50%;
+  transition:
+    scale 0.35s ease,
+    opacity 0.2s;
+}
+.grp:not(.open) > button i::before {
+  scale: 0 1;
+  opacity: 0;
+}
+.grp > button > svg:last-child {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--soft);
+  transition: rotate var(--pop-t) var(--pop);
+}
+.grp.open > button > svg:last-child {
+  rotate: 180deg;
+}
+@media (hover: hover) {
+  .grp > button:hover > svg:last-child {
+    color: var(--ink);
+    translate: 0 1px;
+  }
+}
+.when {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows var(--soft-t) var(--soft),
+    opacity 0.2s;
+}
+.when > div {
+  min-height: 0;
+  overflow: hidden;
+  margin: 0 -10px;
+  padding: 0 10px;
+}
+.when.off {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.when[hidden],
+.col[hidden],
+.grp[hidden] {
+  display: none;
+}
+.in {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--soft-t) var(--soft);
+}
+.grp.open .in {
+  grid-template-rows: 1fr;
+}
+.in > div {
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0.3s;
+  margin: 0 -10px;
+  padding: 0 10px;
+}
+.grp.open .in > div {
+  visibility: visible;
+}
+.rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  column-gap: 28px;
+  align-items: center;
+}
+/*
+ * 颜色跟着钟点变，每变一下，看得见的东西都要重算一遍样式。小图里零件多，一页有三四千个，
+ * 所以没露出来的几行、收起来的整本书先不算；滚到了、打开了再算
+ */
+.p {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 76px;
+  overflow-clip-margin: 18px;
+}
+.grp {
+  contain-intrinsic-size: auto 420px;
+}
+/* 光藏起来不够：Safari 对藏着的照样一个个重算，一整本要二十毫秒。收稳了就整个拿掉 */
+.folded.shut :is(#list > *, #sheet > .motifs),
+.folded.shut[data-mode="side"] #book > * {
+  display: none;
+}
+.parked {
+  visibility: hidden;
+}
+.p {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+  column-gap: 13px;
+  align-items: center;
+  padding: 7px 0 9px;
+  text-align: left;
+}
+.p::before {
+  content: "";
+  position: absolute;
+  inset: 0 -9px;
+  border-radius: 22px;
+  background: var(--g-paper, var(--paper));
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.p .pic {
+  grid-row: 1/3;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  transition: scale var(--pop-t) var(--pop);
+}
+.p .pic svg {
+  width: 100%;
+  height: 100%;
+}
+.p > b {
+  align-self: end;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (hover: hover) {
+  .p:hover .pic {
+    scale: 1.05;
+  }
+}
+.val {
+  align-self: end;
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  color: var(--soft);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.val input {
+  width: 50px;
+  height: 23px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: right;
+  padding: 0 4px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.bare-num input {
+  margin-right: -4px;
+}
+.val input:hover,
+.val input:focus {
+  background: var(--field);
+}
+.val input:focus {
+  box-shadow: 0 0 0 2.5px var(--pick);
+  outline: 0;
+}
+.val input::-webkit-inner-spin-button {
+  display: none;
+}
+.back {
+  position: absolute;
+  left: 45px;
+  top: 3px;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: var(--petal);
+  color: #fff;
+  box-shadow: 0 0 0 2.5px var(--paper);
+  display: grid;
+  place-items: center;
+  scale: 0;
+  visibility: hidden;
+  transition:
+    scale var(--pop-t) var(--pop),
+    background 0.15s,
+    visibility 0s 0.25s;
+}
+.back svg {
+  width: 15px;
+  height: 15px;
+}
+.chg > .back {
+  scale: 1;
+  visibility: visible;
+  transition:
+    scale var(--pop-t) var(--pop),
+    background 0.15s;
+}
+.back:hover {
+  background: var(--petalD);
+}
+.bar {
+  grid-column: 2/4;
+  position: relative;
+  height: 30px;
+  --p: 0;
+}
+.bar::before {
+  content: "";
+  position: absolute;
+  inset: 9px 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--main) calc(15px + (100% - 30px) * var(--p)), var(--field) 0);
+}
+.bar u {
+  position: absolute;
+  top: 50%;
+  left: calc(15px + (100% - 30px) * var(--o));
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 0 0 1.5px var(--mute);
+}
+.bar input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.bar s {
+  position: absolute;
+  top: 0;
+  left: calc((100% - 30px) * var(--p));
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+  transition: scale var(--pop-t) var(--pop);
+}
+.bar s svg {
+  width: 30px;
+  height: 30px;
+  rotate: calc(var(--p) * 360deg);
+}
+.petal path {
+  fill: var(--card);
+  stroke: var(--track);
+  stroke-width: 0.9;
+  transition:
+    fill 0.15s,
+    stroke 0.15s;
+}
+.rim path {
+  fill: var(--mainD);
+  stroke: var(--mainD);
+  transition:
+    fill 0.15s,
+    stroke 0.15s;
+}
+.core {
+  fill: var(--pick);
+}
+.glow {
+  fill: var(--pickL);
+}
+@media (hover: hover) {
+  .bar input:hover ~ s {
+    scale: 1.14;
+  }
+}
+.bar input:active ~ s {
+  scale: 1.34;
+}
+.bar input:active ~ s .petal path {
+  fill: var(--petal);
+  stroke: var(--petalL);
+}
+.bar input:active ~ s .rim path {
+  fill: var(--petalD);
+  stroke: var(--petalD);
+}
+.bar input:focus-visible ~ s {
+  outline: 3px solid var(--pick);
+  outline-offset: 1px;
+  border-radius: 50%;
+}
+button.p {
+  width: 100%;
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+}
+button.p .pic {
+  grid-row: auto;
+}
+button.p > b {
+  align-self: center;
+}
+.sw {
+  position: relative;
+  width: 56px;
+  height: 34px;
+  border-radius: 99px;
+  background: var(--off);
+  transition: background 0.2s;
+}
+.sw::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 99px;
+  background: var(--card);
+  transition:
+    translate var(--pop-t) var(--pop),
+    width 0.16s;
+}
+[aria-checked="true"] .sw {
+  background: var(--main);
+}
+[aria-checked="true"] .sw::after {
+  translate: 22px 0;
+}
+button.p:active .sw::after {
+  width: 31px;
+}
+button.p[aria-checked="true"]:active .sw::after {
+  translate: 17px 0;
+}
+/* 几选一：和滑块同一副骨架，滑条的位置换成一颗分段的胶囊 */
+.sel .pills {
+  position: relative;
+  grid-column: 2/-1;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  margin-top: 5px;
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--field);
+  & > i {
+    position: absolute;
+    inset: 3px auto 3px 3px;
+    width: calc((100% - 6px) / var(--n));
+    border-radius: 99px;
+    background: var(--pick);
+    translate: calc(var(--at) * 100%) 0;
+    transition:
+      translate var(--soft-t) var(--soft),
+      opacity 0.15s;
+  }
+  &.none-on > i {
+    opacity: 0;
+  }
+  & button {
+    position: relative;
+    height: 30px;
+    padding: 0 6px;
+    border-radius: 99px;
+    color: var(--soft);
+    font-size: 14.5px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.16s;
+    &[aria-pressed="true"] {
+      color: var(--on);
+      font-weight: 600;
+    }
+  }
+}
+.sel > .pic svg {
+  display: block;
+  border-radius: 18px;
+}
+/* 一颗胶囊放不下：一颗颗排开，自己折行 */
+.sel.many .pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  & button {
+    padding: 0 12px;
+    background: var(--field);
+    transition:
+      background 0.16s,
+      color 0.16s;
+    &[aria-pressed="true"] {
+      background: var(--pick);
+    }
+  }
+}
+.sel.many > .pic {
+  align-self: start;
+}
+/* 没有图：名字在左，胶囊在右，一行 */
+.sel.bare {
+  grid-template-columns: minmax(0, 1fr) auto;
+  contain-intrinsic-size: auto 52px;
+  & > b {
+    align-self: center;
+  }
+  & .pills {
+    grid-column: auto;
+    margin: 0;
+    grid-template-columns: repeat(var(--n), minmax(54px, auto));
+  }
+  &:is(.many, .tall) .pills {
+    grid-column: 1/-1;
+    margin-top: 7px;
+  }
+}
+@media (pointer: coarse) {
+  .sel .pills button {
+    height: 36px;
+  }
+}
+.cols {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--m, 66px), 1fr));
+  gap: 4px;
+  padding: 2px 0 10px;
+}
+.col {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+  border-radius: 18px;
+  font-size: 14px;
+  transition: background 0.15s;
+}
+.col span:first-child {
+  width: 52px;
+  height: 52px;
+  transition:
+    scale var(--pop-t) var(--pop),
+    rotate var(--pop-t) var(--pop);
+}
+.col svg {
+  width: 100%;
+  height: 100%;
+}
+@media (hover: hover) {
+  .col:hover {
+    background: var(--field);
+  }
+  .col:hover span:first-child {
+    scale: 1.12;
+    rotate: -5deg;
+  }
+}
+.col:active span:first-child {
+  scale: 0.92;
+}
+.col[aria-expanded="true"] {
+  background: var(--field);
+}
+.col::after {
+  content: "";
+  position: absolute;
+  right: 9px;
+  top: 7px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--petal);
+  box-shadow: 0 0 0 2px var(--paper);
+  scale: 0;
+  transition: scale var(--pop-t) var(--pop);
+}
+.col.chg::after {
+  scale: 1;
+}
+.dice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 58px;
+  margin: 3px 0 7px;
+  padding: 0 18px 0 11px;
+  border-radius: 22px;
+  background: var(--field);
+  transition: background 0.15s;
+}
+.dice svg {
+  width: 42px;
+  height: 42px;
+}
+.dice span {
+  transition: scale var(--pop-t) var(--pop);
+}
+.dice em {
+  margin-left: auto;
+  font-style: normal;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.dice.sure {
+  background: var(--pickL);
+}
+@media (hover: hover) {
+  .dice:hover {
+    background: var(--pickL);
+  }
+  .dice:hover span {
+    rotate: -8deg;
+  }
+}
+.none {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 56px 20px;
+  text-align: center;
+  color: var(--soft);
+}
+.none svg {
+  width: 46px;
+  color: var(--track);
+}
+
+/* 预设 */
+#list h3 {
+  margin: 8px 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--soft);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+  gap: 14px 13px;
+  padding: 6px 0 18px;
+}
+.card {
+  position: relative;
+  border-radius: 14px;
+  background: var(--photo);
+  padding: 7px 7px 0;
+  rotate: var(--r);
+  transition:
+    rotate var(--pop-t) var(--pop),
+    translate var(--pop-t) var(--pop),
+    box-shadow 0.2s;
+}
+.card > button:first-child {
+  display: block;
+  width: 100%;
+}
+.card img,
+.card .ph {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  border-radius: 9px;
+  object-fit: cover;
+  background: var(--field);
+}
+.card b {
+  display: block;
+  padding: 6px 0 8px;
+  font-weight: 600;
+  font-size: 14.5px;
+  text-align: center;
+}
+.card.on {
+  box-shadow: 0 0 0 3.5px var(--pick);
+}
+@media (hover: hover) {
+  .card:hover {
+    rotate: 0deg;
+    translate: 0 -4px;
+  }
+}
+.card > .dot {
+  position: absolute;
+  right: -8px;
+  top: -8px;
+  width: 27px;
+  height: 27px;
+  background: var(--solid);
+  color: var(--onSolid);
+  scale: 0;
+}
+.card:hover > .dot,
+.card:focus-within > .dot {
+  scale: 1;
+}
+@media (hover: none) {
+  .card > .dot {
+    scale: 1;
+  }
+}
+.card > .dot svg {
+  width: 15px;
+  height: 15px;
+}
+/* 开着的那一处：角上一颗骰子，换一种样子 */
+.card > .redo {
+  position: absolute;
+  right: -7px;
+  top: -8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--pick);
+  color: var(--on);
+  scale: 0;
+  transition: scale var(--pop-t) var(--pop);
+}
+.card.on > .redo {
+  scale: 1;
+}
+.card > .redo svg {
+  width: 22px;
+  height: 22px;
+}
+.shoot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  height: 52px;
+  border-radius: 99px;
+  background: var(--solid);
+  color: var(--onSolid);
+  margin: 0 0 12px;
+  transition:
+    scale 0.12s,
+    box-shadow 0.1s,
+    background 0.15s;
+}
+.shoot svg {
+  width: 26px;
+  height: 26px;
+}
+.shoot:hover {
+  background: var(--solidHi);
+}
+.shoot:active {
+  scale: 0.94;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.pair button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 44px;
+  border-radius: 99px;
+  background: var(--field);
+  transition:
+    background 0.15s,
+    scale var(--pop-t) var(--pop);
+}
+.pair svg {
+  width: 20px;
+  height: 20px;
+  color: var(--strong);
+}
+.pair button:hover {
+  background: var(--pickL);
+}
+.pair button:active {
+  scale: 0.95;
+}
+
+/* ---------- 左上工具 ---------- */
+body:not(.born) :is(#tools, #side, #quick, #view) {
+  visibility: hidden;
+}
+#tools {
+  position: fixed;
+  z-index: 4;
+  left: 14px;
+  top: 14px;
+  display: flex;
+  gap: 8px;
+}
+#tools button {
+  position: relative;
+  width: var(--btn);
+  height: var(--btn);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--g-paper, var(--paper));
+  color: var(--strong);
+  transition:
+    scale 0.12s,
+    box-shadow 0.1s,
+    background 0.15s,
+    color 0.15s,
+    opacity 0.3s;
+}
+#tools svg {
+  width: 25px;
+  height: 25px;
+  transition:
+    rotate var(--pop-t) var(--pop),
+    scale var(--pop-t) var(--pop);
+}
+@media (hover: hover) {
+  #tools button:hover:not(:disabled) {
+    background: var(--pick);
+    color: var(--on);
+  }
+  #tools button:hover:not(:disabled) svg {
+    scale: 1.1;
+  }
+}
+#tools button:active:not(:disabled) {
+  scale: 0.94;
+}
+#tools button:disabled {
+  color: var(--mute);
+  cursor: default;
+}
+/* 撤销、重做这几个，在编辑、或者开着设置的时候才滑出来 */
+#tools .others {
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 0;
+  display: flex;
+  gap: 8px;
+  translate: -24px 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    translate 0.2s ease-in,
+    opacity 0.16s,
+    visibility 0s 0.2s;
+}
+body:is(.painting, :not(.folded)) #tools .others {
+  translate: 0 0;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    translate var(--soft-t) var(--soft),
+    opacity 0.2s,
+    visibility 0s;
+}
+.bare :is(#side, #quick) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s,
+    visibility 0s 0.25s;
+}
+.bare #tools > button {
+  opacity: 0;
+  visibility: hidden;
+}
+body.bare #tools .others {
+  translate: -40px 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    translate 0.25s ease-in,
+    opacity 0.2s,
+    visibility 0s 0.25s;
+}
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 13px);
+  translate: -50% -5px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: var(--solid);
+  color: var(--onSolid);
+  font-size: 13.5px;
+  line-height: 20px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  scale: 0.9;
+  transition:
+    opacity 0.12s,
+    translate 0.12s,
+    scale 0.12s;
+}
+.hush[data-tip]::after {
+  visibility: hidden;
+}
+[data-tip]:first-child::after {
+  left: 0;
+  translate: 0 -5px;
+}
+@media (hover: hover) {
+  [data-tip]:hover::after {
+    opacity: 1;
+    translate: -50% 0;
+    scale: 1;
+    transition:
+      opacity 0.16s 0.35s,
+      translate var(--pop-t) 0.35s var(--pop),
+      scale var(--pop-t) 0.35s var(--pop);
+  }
+  [data-tip]:first-child:hover::after {
+    translate: 0 0;
+  }
+}
+
+/* ---------- 下面的场景和镜头 ---------- */
+.float {
+  position: fixed;
+  left: 50%;
+  will-change: transform;
+}
+@keyframes drift {
+  50% {
+    translate: 4px 0;
+  }
+}
+@keyframes flit {
+  50% {
+    translate: 5px -4px;
+    rotate: 16deg;
+  }
+}
+@keyframes rock {
+  25% {
+    rotate: 4deg;
+  }
+  75% {
+    rotate: -4deg;
+  }
+}
+@keyframes bounce {
+  0% {
+    translate: 0 -34px;
+    animation-timing-function: ease-in;
+  }
+  42% {
+    translate: 0 0;
+    animation-timing-function: ease-out;
+  }
+  60% {
+    translate: 0 -9px;
+    animation-timing-function: ease-in;
+  }
+  78% {
+    translate: 0 0;
+  }
+}
+@keyframes squint {
+  0% {
+    scale: 0.3;
+    opacity: 0.2;
+  }
+  42% {
+    scale: 1;
+  }
+  60% {
+    scale: 0.8;
+  }
+}
+
+.mini #ink .on .ti {
+  scale: 1.16;
+}
+.mini #sheet {
+  border-radius: 18px;
+}
+.mini #bump {
+  --q: 11px;
+  border-radius: 15px 15px 0 0;
+}
+.mini #tabs,
+.mini #ink {
+  padding: 0 30px;
+}
+.mini #tabs button::after,
+.mini #ink > span::after {
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  box-shadow: 0 0 0 2px var(--hole);
+}
+/* ---------- 时辰条 ---------- */
+.clock {
+  display: grid;
+  gap: 9px;
+}
+/* 开着默认光：时辰条淡下去，碰一下就醒 */
+.clock :is(.sky, .spots) {
+  transition: opacity 0.25s;
+}
+.clock.plain .sky {
+  opacity: 0.55;
+}
+.clock.plain .orb {
+  opacity: 0;
+}
+.sky {
+  position: relative;
+  height: 92px;
+  border-radius: 20px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  isolation: isolate;
+  background: center/100% 100% no-repeat;
+}
+.sky:active {
+  cursor: grabbing;
+}
+.sky > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sky .orb {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  pointer-events: none;
+}
+.orb svg {
+  width: 100%;
+  height: 100%;
+}
+.orb .su,
+.orb .mo {
+  transition: scale var(--pop-t) var(--pop);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.sky b {
+  position: absolute;
+  left: 14px;
+  bottom: 7px;
+  font-size: 19px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  color: #fffdf4;
+}
+.sky:focus-visible {
+  outline-offset: 2px;
+}
+.spots {
+  display: flex;
+  gap: 4px;
+  align-items: start;
+}
+.spots button {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 15px;
+  white-space: nowrap;
+  color: var(--soft);
+}
+.spots i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 3px var(--card),
+    0 0 0 2px var(--line);
+  transition:
+    scale var(--pop-t) var(--pop),
+    box-shadow 0.15s;
+}
+.spots button.on {
+  color: var(--ink);
+}
+.spots button.on i {
+  box-shadow:
+    inset 0 0 0 3px var(--card),
+    0 0 0 3px var(--pick);
+  scale: 1.06;
+}
+@media (hover: hover) {
+  .spots button:hover i {
+    scale: 1.12;
+  }
+}
+/* 播放、暂停和倍速是一颗胶囊 */
+.spots .run {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 42px;
+  margin: -2px 6px 0 0;
+  padding: 4px;
+  border-radius: 99px;
+  background: var(--field);
+}
+.spots .go-time {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--main);
+  color: var(--onMain);
+  place-items: center;
+  align-content: center;
+  transition: background 0.15s;
+}
+.go-time svg {
+  width: 19px;
+  height: 19px;
+}
+.spots .go-time.on {
+  background: var(--pick);
+  color: var(--on);
+}
+.spots .go-time:active {
+  scale: 0.92;
+}
+.spots .pace {
+  flex: none;
+  width: 36px;
+  height: 34px;
+  place-items: center;
+  align-content: center;
+  border-radius: 99px;
+  font-size: 14.5px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.clk {
+  padding: 2px 2px 8px;
+  grid-column: 1/-1;
+}
+.tuning .clk {
+  opacity: 0;
+}
+.clk {
+  transition: opacity 0.16s;
+}
+#toast {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 20px 0 14px;
+  border-radius: 99px;
+  background: var(--pick);
+  color: var(--on);
+  translate: -50% -70px;
+  visibility: hidden;
+  transition:
+    translate 0.22s ease-in,
+    visibility 0s 0.22s;
+  white-space: nowrap;
+}
+#toast svg {
+  width: 22px;
+  height: 22px;
+  color: var(--strong);
+}
+#toast.on {
+  translate: -50% 0;
+  visibility: visible;
+  transition: translate var(--pop-t) var(--pop);
+}
+#toast button {
+  height: 30px;
+  margin: 0 -13px 0 4px;
+  padding: 0 13px;
+  border-radius: 99px;
+  background: var(--solid);
+  color: var(--onSolid);
+}
+#toast button:hover {
+  background: var(--solidHi);
+}
+.tight #toast {
+  top: 74px;
+  translate: -50% -130px;
+}
+.tight #toast.on {
+  translate: -50% 0;
+}
+.ring {
+  position: fixed;
+  width: 54px;
+  height: 54px;
+  margin: -27px;
+  border-radius: 50%;
+  border: 5px solid var(--paper);
+  pointer-events: none;
+}
+.pop {
+  position: fixed;
+  width: 46px;
+  height: 46px;
+  margin: -60px -23px;
+  pointer-events: none;
+}
+.pop svg {
+  width: 100%;
+  height: 100%;
+}
+.pop .m {
+  fill: var(--c);
+}
+.pop .l {
+  stroke: var(--c);
+}
+.pop .tint,
+.pop .full {
+  opacity: 1;
+}
+.pop .cl {
+  stroke: #0000;
+}
+.pop .mono {
+  opacity: 0;
+}
+#flash {
+  position: fixed;
+  inset: 0;
+  background: #fffdf0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* 拖滑块时只留这一条，好看清草地 */
+#book,
+#sheet {
+  transition:
+    background-color 0.16s,
+    box-shadow 0.16s;
+}
+.tuning header {
+  background: none;
+}
+.tuning {
+  & #book {
+    background-color: #0000;
+    box-shadow: none;
+  }
+  & #sheet {
+    background: #0000;
+  }
+  & #tabs,
+  & #grip,
+  & #fold,
+  & header,
+  & .grp > button,
+  & .cols,
+  & .dice,
+  & .sel,
+  & .p:not(.live) {
+    opacity: 0;
+  }
+  & #list {
+    scrollbar-color: #0000 #0000;
+    mask: none;
+  }
+  & .p.live::before {
+    opacity: 1;
+  }
+  & .in > div {
+    overflow: visible;
+  }
+  & .grp.open .in > div {
+    clip-path: none;
+  }
+}
+#tabs,
+#grip,
+#fold,
+header,
+.grp > button,
+.cols,
+.dice,
+.sel,
+.p {
+  transition: opacity 0.16s;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    animation: none !important;
+  }
+}
+
+/* ---------- 滑块、气泡：底下那一条里的零件，条本身见 bench.css ---------- */
+/* 大小：一道从细到粗的楔子。硬度：从散开的点到实心的圆。流量：一排从疏到密的草 */
+.sizer {
+  flex: 0 1 112px;
+  min-width: 70px;
+  transition: opacity 0.2s;
+  display: grid;
+  gap: 1px;
+  justify-items: center;
+}
+.wedge {
+  position: relative;
+  width: 100%;
+  height: 40px;
+  --p: 0;
+}
+.wedge > svg {
+  position: absolute;
+  inset: 7px 0;
+  width: 100%;
+  height: 26px;
+  fill: var(--track);
+}
+.wedge > svg + svg {
+  fill: var(--main);
+  clip-path: inset(0 calc(100% - 15px - (100% - 30px) * var(--p)) 0 0);
+}
+.wedge input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.wedge s {
+  position: absolute;
+  top: 5px;
+  left: calc((100% - 30px) * var(--p));
+  pointer-events: none;
+  transition: scale var(--pop-t) var(--pop);
+}
+.wedge s svg {
+  width: 30px;
+  height: 30px;
+  rotate: calc(var(--p) * 360deg);
+}
+@media (hover: hover) {
+  .wedge input:hover ~ s {
+    scale: 1.12;
+  }
+}
+.wedge input:active ~ s {
+  scale: 1.28;
+}
+.wedge input:focus-visible ~ s {
+  outline: 3px solid var(--pick);
+  outline-offset: 1px;
+  border-radius: 50%;
+}
+.len {
+  font-size: 13.5px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sizer + .sizer {
+  margin-left: 13px;
+}
+.sizer[inert] {
+  opacity: 0.35;
+}
+/* 托盘上面冒出来的小气泡 */
+.bubble {
+  --x: 0px;
+  --push: 0px;
+  position: absolute;
+  left: var(--x);
+  bottom: calc(100% + 14px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  width: max-content;
+  padding: 7px 9px 8px;
+  border-radius: 25px;
+  background: var(--g-paper, var(--paper));
+  color: var(--ink);
+  translate: calc(-50% + var(--push)) 14px;
+  transform-origin: calc(50% - var(--push)) calc(100% + 14px);
+  max-width: var(--wide, calc(100vw - 28px));
+  scale: 0.9;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    scale 0.15s ease-in,
+    translate 0.15s ease-in,
+    opacity 0.13s ease-in,
+    visibility 0s 0.15s;
+}
+.bubble.on {
+  translate: calc(-50% + var(--push)) 0;
+  scale: 1;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    scale 0.26s cubic-bezier(0.2, 0.9, 0.3, 1),
+    translate 0.26s cubic-bezier(0.2, 0.9, 0.3, 1),
+    left 0.26s cubic-bezier(0.2, 0.9, 0.3, 1),
+    opacity 0.12s;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 6px);
+  left: calc(50% - var(--push) - 9px);
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--g-paper, var(--paper));
+  rotate: 45deg;
+  clip-path: polygon(110% -30%, 130% 130%, -30% 110%);
+}
+/* 收起来以后，那一格头上冒出一个小抓手：再点一下还能拉开 */
+.slots button[aria-expanded="false"][aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -9px;
+  width: 28px;
+  height: 16px;
+  translate: -50% 0;
+  border-radius: 10px 10px 0 0;
+  background: var(--pick)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 7'%3E%3Cpath d='M2 5.200L6 2L10 5.200' fill='none' stroke='%2333502f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    50% 3px / 11px 7px no-repeat;
+  animation: nub var(--pop-t) 0.16s var(--pop) backwards;
+}
+@keyframes nub {
+  from {
+    translate: -50% 11px;
+  }
+}
+.bubble p {
+  width: 0;
+  min-width: 100%;
+  padding: 1px 0 3px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--soft);
+}
+.bubble button {
+  width: 60px;
+  padding: 5px 0 5px;
+  border-radius: 18px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 16px;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.bubble svg {
+  width: 40px;
+  height: 40px;
+  transition: scale var(--pop-t) var(--pop);
+}
+.bubble [data-base] {
+  width: 74px;
+}
+.bubble [data-base] svg {
+  width: 54px;
+  height: 54px;
+}
+@media (hover: hover) {
+  .bubble button:hover svg {
+    scale: 1.1;
+  }
+}
+.bubble button[aria-pressed="true"] {
+  background: var(--pickL);
+}
+/* 白花放在米色纸上看不清，垫一块草色 */
+.bubble :is(.br-white, .br-mixed) {
+  filter: drop-shadow(0 0 1.2px var(--mute));
+}
+.drawing :is(#bench, #tools, #side, #quick, #book, #handle) {
+  pointer-events: none;
+}
+.go .br-grass .a1 {
+  animation: shoot 0.55s 0.12s backwards;
+}
+.go .br-grass .a2 {
+  animation: shoot 0.55s 0.06s backwards;
+}
+.go .br-grass .a3 {
+  animation: shoot 0.55s backwards;
+}
+.go .br-flower .a1 {
+  animation: shoot 0.55s 0.14s backwards;
+}
+.go .br-flower .a2 {
+  animation: shoot 0.55s backwards;
+}
+.go .br-flower .a3 {
+  animation: shoot 0.55s 0.07s backwards;
+}
+:is(.br-grass, .br-flower) :is(.a1, .a2, .a3) {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+@keyframes shoot {
+  0% {
+    scale: 0.5 0;
+  }
+  55% {
+    scale: 0.94 1.14;
+  }
+  78% {
+    scale: 1.03 0.96;
+  }
+}
+.go :is(.br-soil, .br-height, .br-shade, .br-foliage, .br-shrub, .br-eraser, .br-move) {
+  animation: squash 0.5s;
+}
+@keyframes squash {
+  30% {
+    transform: scale(1.12, 0.84);
+  }
+  60% {
+    transform: scale(0.94, 1.08);
+  }
+}
+#bench .brush:hover .tool {
+  animation: dab 0.9s ease-in-out;
+}
+.br-pen .tool {
+  transform-box: fill-box;
+  transform-origin: 20% 90%;
+}
+@keyframes dab {
+  25% {
+    translate: 5px -5px;
+    rotate: 8deg;
+  }
+  50% {
+    translate: -3px 0;
+    rotate: -5deg;
+  }
+  75% {
+    translate: 3px -1px;
+    rotate: 3deg;
+  }
+}
+/* ---------- 摆件 ---------- */
+.thumb {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+}
+.thumb img,
+.kind img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition:
+    scale var(--pop-t) var(--pop),
+    translate var(--pop-t) var(--pop);
+}
+.tight .thumb {
+  width: 36px;
+  height: 36px;
+}
+@media (hover: hover) {
+  .slots button:hover .thumb img,
+  .kind:hover img {
+    scale: 1.14;
+    translate: 0 -2px;
+  }
+}
+.ph {
+  display: block;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 40%;
+  background: var(--track);
+}
+.bubble .kind {
+  width: 72px;
+}
+.bubble .kind img,
+.bubble .kind .ph {
+  width: 56px;
+  height: 56px;
+}
+/* 几样灌木混着种 */
+.bubble .trio {
+  position: relative;
+  display: block;
+  width: 56px;
+  height: 56px;
+}
+.bubble .trio img {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  left: 0;
+  top: 0;
+}
+.bubble .trio img:nth-child(2) {
+  left: 20px;
+}
+.bubble .trio img:nth-child(3) {
+  left: 10px;
+  top: 20px;
+}
+.bubble.many {
+  /* 一格一格排齐：整片居中，最后一行靠左 */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 72px);
+  width: calc(var(--cols, 7) * 74px + 18px);
+  scrollbar-width: none;
+  max-width: min(calc(var(--cols, 7) * 74px + 18px), var(--wide, 100vw));
+  /* 露出几行整的，再加下一行的上半截：看得出底下还有，也不会只露出几个角标 */
+  --row: 83px;
+  --n: 3;
+  --peek: 34px;
+  max-height: calc(7px + var(--row) * var(--n) + var(--peek));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-height: 640px) {
+  .bubble.many {
+    --n: 2;
+  }
+}
+@media (max-height: 420px) {
+  .bubble.many {
+    --n: 1;
+    --peek: 54px;
+  }
+}
+.bubble.many::after {
+  display: none;
+}
+.roll {
+  grid-column: 1 / -1;
+  padding: 7px;
+}
+.card.roll > button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.roll svg {
+  display: block;
+  flex: none;
+  width: 104px;
+  aspect-ratio: 4 / 3;
+  border-radius: 9px;
+  background: var(--tile);
+}
+.roll b {
+  padding: 0;
+  font-size: 17px;
+}
+.go .br-dice .d3 {
+  animation: tumble 0.7s var(--pop);
+  transform-origin: 50% 42%;
+}
+.go .br-dice .d1 {
+  animation: shoot 0.5s 0.35s backwards;
+}
+.go .br-dice .d2 {
+  animation: shoot 0.5s 0.45s backwards;
+}
+@keyframes tumble {
+  0% {
+    transform: translateY(-14px) rotate(-200deg);
+  }
+  60% {
+    transform: translateY(3px) rotate(14deg);
+  }
+}
+/* 选中一件以后，头顶上的几个按钮 */
+#handle {
+  position: fixed;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+}
+#handle.on {
+  visibility: visible;
+}
+.bar3 {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  translate: -50% 0;
+  display: flex;
+  gap: 2px;
+  padding: 5px 6px;
+  border-radius: 22px;
+  background: var(--g-paper, var(--paper));
+}
+#handle.under .bar3 {
+  bottom: auto;
+  top: 0;
+}
+.bar3 button {
+  width: 50px;
+  height: 52px;
+  border-radius: 17px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 15px;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+@media (hover: hover) {
+  .bar3 button:hover {
+    background: var(--pickL);
+  }
+}
+.bar3 svg {
+  width: 30px;
+  height: 30px;
+  transition: scale var(--pop-t) var(--pop);
+}
+.bar3 button:active svg {
+  scale: 0.86;
+}
+#handle.line .bar3 button:first-child {
+  display: none;
+}
+/* “摆件”那一页最上面的一排小图 */
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+  margin: 2px -4px 4px;
+  padding-bottom: 8px;
+  border-bottom: 3px dotted var(--line);
+}
+.kinds button {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 4px 0 4px;
+  border-radius: 14px;
+  font-size: 12.5px;
+  line-height: 15px;
+  white-space: nowrap;
+  color: var(--soft);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.kinds :is(img, .ph) {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  transition: scale var(--pop-t) var(--pop);
+}
+@media (hover: hover) {
+  .kinds button:hover img {
+    scale: 1.16;
+  }
+}
+.kinds [aria-pressed="true"] {
+  background: var(--pickL);
+  color: var(--ink);
+}
+.strip {
+  display: flex;
+  gap: 4px;
+  margin: 2px -6px 6px;
+  padding: 4px 8px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.strip .kind {
+  flex: none;
+  width: 70px;
+  padding: 5px 0;
+  border-radius: 18px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 16px;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.strip .kind img,
+.strip .kind .ph {
+  width: 52px;
+  height: 52px;
+}
+.strip .kind[aria-pressed="true"] {
+  background: var(--pickL);
+}
+
+/* 整套配色：一排小房子 */
+.wardrobe > b {
+  display: none;
+}
+.wardrobe > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.wardrobe button {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 7px 0 5px;
+  border-radius: 16px;
+  font-size: 12.5px;
+  transition:
+    background 0.18s,
+    scale 0.18s;
+}
+.wardrobe button svg {
+  width: 50px;
+  height: 47px;
+}
+@media (hover: hover) {
+  .wardrobe button:hover {
+    background: color-mix(in srgb, var(--pickL) 50%, transparent);
+  }
+}
+.wardrobe button:active {
+  scale: 0.94;
+}
+.wardrobe button[aria-pressed="true"] {
+  background: var(--pickL);
+  font-weight: 700;
+}
+
+/* 按住拖着画的 */
+.kind {
+  position: relative;
+}
+.drawn {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 17px;
+  height: 17px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--solid);
+  color: var(--pick);
+}
+.drawn svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 只调这一件，还是同样的都调 */
+.scope {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 10px 0 2px;
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--field);
+}
+.scope button {
+  height: 34px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+.scope button[aria-pressed="true"] {
+  background: var(--pick);
+  color: var(--on);
+  font-weight: 700;
+}
+
+/* ---------- 手机：地占满画面 ---------- */
+body {
+  /* 屏幕最底下手机自己留的那一条有多高，panel.ts 会来读 */
+  scroll-padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+#grip b {
+  display: none;
+}
+/* 能左右滑的一排：哪边还有，哪边淡出去 */
+.lip .reel,
+.layered .reel {
+  --l: 0px;
+  --r: 0px;
+  display: flex;
+  justify-content: flex-start;
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  mask-image: linear-gradient(90deg, #0000, #000 var(--l), #000 calc(100% - var(--r)), #0000);
+}
+.reel::-webkit-scrollbar {
+  display: none;
+}
+.lip .reel[data-left],
+.layered .reel[data-left] {
+  --l: 22px;
+}
+.lip .reel[data-right],
+.layered .reel[data-right] {
+  --r: 22px;
+}
+/* 收起来的面板只露一条边，点一下或者往上拉就出来 */
+.lip #grip b {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  translate: -50% 0;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--spineInk);
+  opacity: calc(1 - 2 * var(--tabs, 0));
+  pointer-events: none;
+}
+.lip.folded #grip::after {
+  inset: -9px -7px -60px;
+}
+.lip.folded #tabs {
+  pointer-events: none;
+}
+.lip #tabs {
+  opacity: var(--tabs, 1);
+  padding: 0;
+  margin-bottom: -1px;
+}
+.lip #ink {
+  inset: 0 auto 0 0;
+  padding: 0;
+}
+.lip #tabs button,
+.lip #ink > span {
+  flex: none;
+  width: 47px;
+}
+.lip :is(#tabs button, #ink > span):first-of-type {
+  margin-left: 22px;
+}
+.lip :is(#tabs button, #ink > span):last-of-type {
+  margin-right: 22px;
+}
+.lip #ink .on .ti {
+  translate: 0 -2px;
+}
+.lip #bump {
+  top: 0;
+}
+/* 面板拉开以后只管调，头顶的按钮先收着；宽窗口里，手按着滑块的时候才收 */
+#handle {
+  transition: opacity 0.16s;
+}
+[data-mode="bottom"]:not(.folded) #handle,
+.tuning #handle {
+  opacity: 0;
+  pointer-events: none;
+}
+/* 正在调选中的那一件：地方小，挑别的那一片先让开 */
+[data-mode="bottom"] #list:has(.scope) .shop {
+  display: none;
+}
+/* 手机横过来：提示挪到顶上两组按钮中间，不压着抽屉 */
+.lip.squat #toast {
+  top: 16px;
+}
+/* 手机横过来：矮，标签只留图标 */
+.squat[data-mode="bottom"] #book:not(:has(> #tabs[hidden])) {
+  grid-template-rows: 14px 42px minmax(0, 1fr);
+}
+.squat[data-mode="bottom"] #book:not(:has(> #tabs[hidden])) #fold {
+  top: 70px;
+}
+.squat[data-mode="bottom"] :is(#tabs, #ink) b {
+  display: none;
+}
+/* ---------- 右上：预设、设置 ---------- */
+#side {
+  position: fixed;
+  z-index: 3;
+  right: 14px;
+  top: 14px;
+  display: flex;
+  gap: 8px;
+}
+/* 平时只有符号；打开了哪一本，哪一颗就展开，露出名字 */
+#side button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--btn);
+  min-width: var(--btn);
+  padding: 0 9.5px;
+  border-radius: 99px;
+  background: var(--g-paper, var(--paper));
+  color: var(--barInk);
+  font-size: 15px;
+  white-space: nowrap;
+  transition:
+    scale 0.12s,
+    background 0.15s,
+    color 0.15s;
+}
+#side span {
+  display: grid;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width var(--soft-t) var(--soft),
+    margin var(--soft-t) var(--soft),
+    opacity 0.12s;
+}
+#side button[aria-pressed="true"] span {
+  max-width: 3em;
+  margin: 0 5px 0 6px;
+  opacity: 1;
+  transition:
+    max-width var(--soft-t) var(--soft),
+    margin var(--soft-t) var(--soft),
+    opacity 0.2s 0.08s;
+}
+/* 提示往里收，不出画面 */
+#side [data-tip]::after {
+  left: auto;
+  right: 0;
+  translate: 0 -5px;
+}
+#side [data-tip]:hover::after {
+  translate: 0 0;
+}
+#side [aria-pressed="true"]::after {
+  visibility: hidden;
+}
+#side svg {
+  width: 23px;
+  height: 23px;
+  transition: scale var(--pop-t) var(--pop);
+}
+#side button[aria-pressed="true"] {
+  background: var(--pick);
+  color: var(--on);
+}
+@media (hover: hover) {
+  #side button:hover {
+    background: var(--pickL);
+  }
+  #side button:hover svg {
+    scale: 1.1;
+  }
+}
+#side button:active {
+  scale: 0.94;
+}
+#toast {
+  top: 76px;
+  translate: -50% -140px;
+}
+.tight #toast {
+  top: 74px;
+}
+/* ---------- 参数卡 ---------- */
+[data-book="card"][data-mode="side"] #book {
+  top: 76px;
+  bottom: auto;
+  height: min(620px, calc(100vh - 76px - var(--under, 14px))) !important;
+}
+:is([data-book="album"], .lip)[data-mode="side"] #book {
+  grid-template-columns: 7px minmax(0, 1fr);
+}
+#tabs[hidden] {
+  display: none;
+}
+:is([data-book="album"], .lip)[data-mode="side"] #fold {
+  grid-area: auto;
+  position: absolute;
+  right: 18px;
+  top: 19px;
+  z-index: 3;
+  color: var(--strong);
+}
+:is([data-book="album"], .lip)[data-mode="side"] #fold i {
+  background: var(--field);
+}
+:is([data-book="album"], .lip)[data-mode="side"] #fold b {
+  display: none;
+}
+[data-book="album"] #find,
+.item #find,
+.item h1 {
+  display: none;
+}
+/* 横着拿的手机：从右边开，整高；里头是一层层进的那一套，右上角留给收起 */
+.lip[data-mode="side"] #book {
+  top: 8px;
+  right: 8px;
+  bottom: 8px;
+  height: auto !important;
+  border-radius: 28px;
+}
+.lip[data-mode="side"] #sheet {
+  border-radius: 21px;
+}
+.lip[data-mode="side"] header {
+  padding-right: 60px;
+}
+.lip[data-mode="side"] #fold {
+  right: 14px;
+  top: 14px;
+}
+.lip[data-mode="side"] #bump,
+#bump:has(~ [hidden]),
+[data-book="album"] #bump {
+  display: none;
+}
+.who {
+  display: none;
+}
+.item .who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-left: -8px;
+}
+.who i {
+  flex: none;
+  width: 46px;
+  height: 46px;
+}
+.who :is(img, .ph) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.who b {
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.who em {
+  flex: none;
+  padding: 0 9px;
+  border-radius: 99px;
+  background: var(--field);
+  color: var(--soft);
+  font-size: 13px;
+  font-style: normal;
+  line-height: 24px;
+}
+#link {
+  display: none;
+}
+.item #link:not([hidden]) {
+  display: grid;
+  margin-left: auto;
+}
+#link.on {
+  background: var(--pick);
+  color: var(--on);
+}
+.grp.plain > .cap {
+  display: block;
+  padding: 10px 0 2px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.grp.plain {
+  border: 0;
+}
+.styles,
+.looks {
+  grid-column: 1/-1;
+  padding: 2px 0 6px;
+}
+.looks > b {
+  display: block;
+  padding: 2px 0 5px;
+}
+.styles .row,
+.looks > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.styles .row button:not(.x),
+.looks button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  width: 100%;
+  padding: 5px 0 5px;
+  border-radius: 16px;
+  color: var(--soft);
+  font-size: 12.5px;
+  line-height: 15px;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.styles .row :is(img, .row > button > svg),
+.looks :is(img, svg) {
+  display: block;
+  width: 56px;
+  height: 56px;
+  border-radius: 13px;
+  object-fit: cover;
+}
+.styles .own {
+  position: relative;
+}
+.styles .x {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--strong);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.styles .x svg {
+  width: 13px;
+  height: 13px;
+}
+.styles .own:hover .x,
+.styles .x:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .styles .x {
+    opacity: 1;
+  }
+}
+.styles .add svg {
+  width: 56px;
+  height: 56px;
+  padding: 13px;
+  border: 3px dotted var(--line);
+  border-radius: 15px;
+}
+@media (hover: hover) {
+  .styles .row button:not(.x):hover,
+  .looks button:hover {
+    background: color-mix(in srgb, var(--pickL) 50%, transparent);
+  }
+}
+.styles .row [aria-pressed="true"],
+.looks [aria-pressed="true"] {
+  background: var(--pickL) !important;
+  color: var(--ink) !important;
+  font-weight: 700;
+}
+.styles .tools {
+  display: flex;
+  gap: 8px;
+  padding-top: 9px;
+}
+.styles .tools button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 36px;
+  border-radius: 99px;
+  background: var(--field);
+  color: var(--strong);
+  font-size: 14px;
+  transition:
+    background 0.15s,
+    opacity 0.2s;
+}
+.styles .tools svg {
+  width: 21px;
+  height: 21px;
+}
+.styles .tools button:hover {
+  background: var(--pick);
+  color: var(--on);
+}
+.styles .tools [inert] {
+  opacity: 0.42;
+}
+/* 宽窗口里点一下就翻开参数卡，不用这个按钮 */
+[data-mode="side"] .bar3 .tune {
+  display: none;
+}
+#handle.line .bar3 button:first-child {
+  display: grid;
+}
+#handle.line .bar3 .turn {
+  display: none;
+}
+.lip #side {
+  top: 14px;
+  right: 14px;
+  gap: 6px;
+}
+/* 挤不下的时候名字不出来 */
+.crowd #side [aria-pressed="true"] span {
+  max-width: 0;
+  margin: 0;
+  opacity: 0;
+}
+.lip #tools {
+  left: 14px;
+  top: 14px;
+  gap: 6px;
+}
+.lip #tools .others {
+  left: calc(100% + 6px);
+  gap: 6px;
+}
+.crowded #tools .others button:nth-child(n + 3) {
+  display: none;
+}
+
+/* 参数卡的书签从上往下排：换一件东西，“整体”总在同一个地方 */
+[data-book="card"][data-mode="side"] :is(#tabs, #ink) {
+  justify-content: flex-start;
+  padding-top: 22px;
+}
+.plain .cols {
+  grid-template-columns: repeat(3, 1fr);
+}
+.kind .mine {
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+/* ---------- 取色 ---------- */
+.picker {
+  position: relative;
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 0fr;
+  scroll-margin: 60px 0 40px;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.24s cubic-bezier(0.3, 0.9, 0.3, 1),
+    opacity 0.16s;
+}
+.picker.on {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.picker > div {
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+  padding: 0 12px;
+  border-radius: 20px;
+  background: var(--field);
+}
+.picker.on > div {
+  padding: 12px;
+  margin-bottom: 10px;
+}
+/* 尖角指着正在调的那一格 */
+.picker::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--x) - 8px);
+  top: -5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--field);
+  rotate: 45deg;
+  transition: left var(--pop-t) var(--pop);
+}
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.dots[hidden] {
+  display: none;
+}
+.dots b {
+  margin-right: 3px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.dots button {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1.5px rgb(60 60 40 / 0.1);
+  transition: scale var(--pop-t) var(--pop);
+}
+.used button {
+  width: 20px;
+  height: 20px;
+}
+.dots [aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2.5px var(--field),
+    0 0 0 5px var(--pick);
+}
+@media (hover: hover) {
+  .dots button:hover {
+    scale: 1.16;
+  }
+}
+.pad {
+  position: relative;
+  height: 112px;
+  cursor: crosshair;
+  touch-action: none;
+}
+.pad canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 15px;
+}
+.pad:focus-visible canvas {
+  box-shadow: 0 0 0 3px var(--pick);
+}
+.pad s {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin: -12px;
+  border: 4px solid #fffdf5;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 2px 5px rgb(40 50 30 / 0.35);
+  pointer-events: none;
+  transition: scale var(--pop-t) var(--pop);
+}
+.pad.on s {
+  scale: 1.22;
+}
+.hue {
+  position: relative;
+  height: 24px;
+}
+.hue::before {
+  content: "";
+  position: absolute;
+  inset: 6px 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--band));
+}
+.hue input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+}
+.hue s {
+  position: absolute;
+  left: calc(12px + (100% - 24px) * var(--p, 0));
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px;
+  pointer-events: none;
+}
+.hue s svg {
+  width: 100%;
+  height: 100%;
+}
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.hex {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 14px 0 38px;
+  border: 0;
+  border-radius: 99px;
+  background: radial-gradient(circle at 20px 50%, var(--c) 9px, #0000 9.8px), var(--g-paper, var(--paper));
+  letter-spacing: 0.04em;
+  outline: 0;
+}
+.hex:focus {
+  box-shadow: inset 0 0 0 3px var(--pick);
+}
+.foot .dot {
+  background: var(--g-paper, var(--paper));
+}
+.sel.asleep button {
+  opacity: 0.55;
+}
+
+/* ---------- 选中以后，直接在它身上拖的圆钮 ---------- */
+#grips {
+  position: fixed;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+}
+#grips.on {
+  visibility: visible;
+}
+.grip {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: grab;
+  touch-action: none;
+}
+.grip[hidden] {
+  display: none;
+}
+.grip i {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--g-paper, var(--paper));
+  color: var(--strong);
+  transition:
+    background 0.15s,
+    scale var(--pop-t) var(--pop);
+}
+.grip svg {
+  width: 20px;
+  height: 20px;
+}
+@media (hover: hover) {
+  .grip:hover i {
+    background: var(--pick);
+    color: var(--on);
+    scale: 1.12;
+  }
+}
+.grip.held {
+  cursor: grabbing;
+}
+.grip.held i {
+  background: var(--pick);
+  color: var(--on);
+  scale: 1.2;
+}
+.grip em {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  translate: -50% 0;
+  padding: 3px 11px;
+  border-radius: 99px;
+  background: var(--solid);
+  color: var(--onSolid);
+  font-size: 13.5px;
+  font-style: normal;
+  line-height: 20px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.grip.held em {
+  opacity: 1;
+}
+#grips.busy .grip:not(.held),
+.gripping #handle,
+.drawing #grips,
+[data-mode="bottom"]:not(.folded) #grips,
+.tuning #grips {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 手指点的：组名高一点；“重置这一页”看着还是那么小，按得着的地方放大 */
+@media (pointer: coarse) {
+  #hops button {
+    padding-block: 7px;
+  }
+  #chg {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -8px -3px;
+      border-radius: 99px;
+    }
+  }
+}
+
+/* ---------- 操作卡：左上角问号底下弹出来的一张 ---------- */
+#howto {
+  position: fixed;
+  z-index: 6;
+  left: 14px;
+  /* 离按钮 10，和底下弹出来的小片一样 */
+  top: calc(14px + var(--btn) + 10px);
+  width: 448px;
+  padding: 16px;
+  border-radius: 30px;
+  background: var(--g-paper, var(--paper));
+  color: var(--strong);
+  transform-origin: var(--from, 40px) -10px;
+  visibility: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  &:focus-visible {
+    outline: 0;
+  }
+  &.on {
+    visibility: visible;
+  }
+}
+#howto .ways[hidden] {
+  display: none;
+}
+#howto .ways {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 14px;
+  padding: 4px;
+  border-radius: 99px;
+  background: var(--field);
+  & button {
+    position: relative;
+    height: 36px;
+    border-radius: 99px;
+    font-size: 15px;
+    color: var(--soft);
+    transition: color 0.2s;
+  }
+  & button[aria-checked="true"] {
+    color: var(--on);
+  }
+  & i {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    bottom: 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 99px;
+    background: var(--pick);
+    transition: translate var(--pop-t) var(--pop);
+  }
+}
+#howto .cells {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+#howto .cell {
+  position: relative;
+  padding: 8px 8px 11px;
+  border-radius: 22px;
+  background: var(--field);
+  text-align: center;
+  transition: background 0.25s;
+  & .pic {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 96 / 64;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--tile);
+  }
+  & .gd {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  & b {
+    display: block;
+    margin-top: 9px;
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  & span {
+    font-size: 14px;
+    color: var(--soft);
+    transition: color 0.25s;
+  }
+  /* 做对了：整格亮起来，角上打个勾 */
+  & .ok {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 38px;
+    height: 38px;
+    padding: 7px;
+    border-radius: 50%;
+    background: var(--main);
+    color: var(--onMain);
+    border: 3px solid var(--paper);
+    translate: 7px -7px;
+    scale: 0;
+    transition: scale 0.15s ease-in;
+  }
+  &.did {
+    background: var(--pick);
+    color: var(--on);
+    & span {
+      color: var(--on);
+    }
+    & .ok {
+      scale: 1;
+      transition: scale var(--pop-t) var(--pop);
+    }
+  }
+}
+/* 手机、平板：三格一排，两排 */
+#howto .six {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  & .cell {
+    padding: 7px 7px 10px;
+  }
+  & b {
+    font-size: 16px;
+  }
+  & span {
+    display: block;
+    font-size: 13px;
+  }
+}
+#howto .intro {
+  transition: background 0.15s;
+  & b {
+    font-weight: 700;
+  }
+  &:not(.cell) {
+    display: block;
+    width: 100%;
+    height: 44px;
+    margin-top: 12px;
+    border-radius: 99px;
+    background: var(--field);
+    font-size: 16px;
+    & .pic {
+      display: none;
+    }
+  }
+  /* 当第六格的时候：格子里是连笔的名字，高出来的地方都给它 */
+  &.cell {
+    display: flex;
+    flex-direction: column;
+    & .pic {
+      flex: 1;
+      width: 100%;
+      aspect-ratio: auto;
+      color: var(--soft);
+      & svg {
+        width: 78%;
+      }
+    }
+  }
+  &:hover {
+    background: var(--pickL);
+  }
+}
+#tools button.help[aria-expanded="true"] {
+  background: var(--pick);
+  color: var(--on);
+}
+:is(.bare, .drawing) #howto {
+  visibility: hidden;
+}
+:is(.crowded, .lip) #howto {
+  left: 12px;
+  right: 12px;
+  top: 74px;
+  width: auto;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 12px;
+  transform-origin: 50% 100%;
+  &::before {
+    display: none;
+  }
+  & .cells {
+    gap: 9px;
+  }
+  & .cell b {
+    margin-top: 7px;
+    font-size: 16px;
+  }
+  & .cell span {
+    font-size: 13px;
+  }
+}
+/* 窗口矮：几格排成一行，“项目简介”才露得出来，也不盖底下的按钮 */
+@media (max-height: 760px) and (min-width: 640px) {
+  #howto {
+    width: min(620px, calc(100vw - 28px));
+    & .cells:not(.six) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}
+@media (max-height: 560px) and (min-width: 560px) {
+  #howto.on {
+    width: min(720px, calc(100vw - 24px));
+    max-width: none;
+    & .cells {
+      grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+      gap: 8px;
+    }
+    & .cell {
+      padding: 5px 5px 8px;
+      border-radius: 18px;
+    }
+    & .cell .pic {
+      border-radius: 13px;
+    }
+    & .cell b {
+      margin-top: 5px;
+      font-size: 15px;
+    }
+    & .cell span {
+      display: block;
+      font-size: 12px;
+    }
+    & .intro:not(.cell) {
+      height: 40px;
+      margin-top: 9px;
+    }
+  }
+}
+/* 最矮的横屏，英文有的要折两行 */
+@media (max-height: 340px) and (min-width: 560px) {
+  #howto.on {
+    top: 64px;
+    padding: 9px;
+    & .intro:not(.cell) {
+      height: 34px;
+      margin-top: 7px;
+    }
+  }
+}
+
+/* ---------- 操作卡里的手势动画 ---------- */
+.gd {
+  --d: 3.8s;
+  & :is(.mv, .dn, .rg, .tr, .key, .ma, .mb, .sp, .gr, .up, .lo) {
+    animation: var(--d) ease-in-out infinite;
+  }
+  & :is(.dn, .rg, .ma, .mb, .sp, .gr, .bl) {
+    transform-box: fill-box;
+  }
+  & .dn {
+    transform-origin: 0 0;
+    animation-name: gd-press;
+  }
+  & .rg {
+    transform-origin: 50% 50%;
+    animation-name: gd-ring;
+  }
+  & .key {
+    animation-name: gd-key;
+  }
+  & .tr {
+    stroke-dasharray: 1 2;
+    animation-name: gd-trail;
+  }
+  & .mv {
+    transform: translate(var(--x, 0), var(--y, 0));
+    animation-name: gd-drag;
+  }
+  & .sp {
+    transform-origin: 50% 50%;
+    animation-name: gd-spin;
+  }
+  & .gr {
+    transform-origin: 50% 50%;
+    animation-name: gd-grow;
+  }
+  /* 捏合：拇指、食指绕着各自的根张开 */
+  & .mb {
+    transform-origin: 50% 100%;
+    animation-name: gd-index;
+  }
+  & .ma {
+    transform-origin: 100% 100%;
+    animation-name: gd-thumb;
+  }
+  & .up {
+    animation-name: gd-up;
+  }
+  & .lo {
+    animation-name: gd-lo;
+  }
+  &.wheel .key {
+    animation-name: gd-roll;
+  }
+  /* 手抚过草：走到哪，哪几片就弯下去。每片什么时候弯写在图里 */
+  &.touch .mv {
+    animation: gd-over var(--d) linear infinite;
+  }
+  & .bl {
+    transform-origin: 50% 100%;
+    animation: gd-bow var(--d) ease-in-out infinite;
+  }
+  /* 点两下，远处的树走近了 */
+  &.walk {
+    & .dn {
+      animation-name: gd-tap;
+    }
+    & .rg {
+      animation-name: gd-twice;
+    }
+    & .gr {
+      transform-origin: 50% 100%;
+      animation-name: gd-near;
+    }
+  }
+  /* 张着手指拖、扭，手指不捏 */
+  &:is(.grab, .twist) :is(.ma, .mb) {
+    animation: none;
+  }
+  /* 手绕着两指当中那一点来回扭，画面里的跟着转 */
+  & .tw {
+    transform-origin: 41px 28px;
+    animation: gd-twist var(--d) ease-in-out infinite;
+  }
+}
+@keyframes gd-twist {
+  0%,
+  100% {
+    transform: rotate(-16deg);
+  }
+  50% {
+    transform: rotate(26deg);
+  }
+}
+@keyframes gd-press {
+  0%,
+  12% {
+    transform: translate(3px, -5px) scale(1.07);
+  }
+  20%,
+  74% {
+    transform: none;
+  }
+  82%,
+  100% {
+    transform: translate(3px, -5px) scale(1.07);
+  }
+}
+@keyframes gd-ring {
+  0%,
+  15% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  22% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  27%,
+  74% {
+    transform: none;
+    opacity: 1;
+  }
+  80%,
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+@keyframes gd-key {
+  0%,
+  14% {
+    opacity: 0;
+  }
+  20%,
+  74% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes gd-trail {
+  0%,
+  28% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.55;
+  }
+  66%,
+  76% {
+    stroke-dashoffset: 0;
+    opacity: 0.55;
+  }
+  86%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes gd-drag {
+  0%,
+  28% {
+    transform: none;
+    opacity: 1;
+  }
+  66%,
+  84% {
+    transform: translate(var(--x, 0), var(--y, 0));
+    opacity: 1;
+  }
+  90% {
+    transform: translate(var(--x, 0), var(--y, 0));
+    opacity: 0;
+  }
+  90.1% {
+    transform: none;
+    opacity: 0;
+  }
+  98% {
+    opacity: 1;
+  }
+}
+@keyframes gd-spin {
+  0%,
+  28% {
+    transform: none;
+  }
+  66%,
+  86% {
+    transform: rotate(100deg);
+  }
+  98%,
+  100% {
+    transform: rotate(144deg);
+  }
+}
+@keyframes gd-grow {
+  0%,
+  28% {
+    transform: scale(0.8);
+  }
+  60%,
+  80% {
+    transform: scale(1.6);
+  }
+  96%,
+  100% {
+    transform: scale(0.8);
+  }
+}
+@keyframes gd-index {
+  0%,
+  28% {
+    transform: rotate(-8deg);
+  }
+  60%,
+  80% {
+    transform: rotate(18deg);
+  }
+  96%,
+  100% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes gd-thumb {
+  0%,
+  28% {
+    transform: rotate(16deg);
+  }
+  60%,
+  80% {
+    transform: rotate(-18deg);
+  }
+  96%,
+  100% {
+    transform: rotate(16deg);
+  }
+}
+@keyframes gd-roll {
+  0%,
+  10% {
+    transform: translateY(3px);
+  }
+  40%,
+  55% {
+    transform: translateY(-3px);
+  }
+  90%,
+  100% {
+    transform: translateY(3px);
+  }
+}
+@keyframes gd-up {
+  0%,
+  8% {
+    opacity: 0.3;
+  }
+  20%,
+  40% {
+    opacity: 1;
+  }
+  52%,
+  100% {
+    opacity: 0.3;
+  }
+}
+@keyframes gd-lo {
+  0%,
+  52% {
+    opacity: 0.3;
+  }
+  64%,
+  86% {
+    opacity: 1;
+  }
+  98%,
+  100% {
+    opacity: 0.3;
+  }
+}
+@keyframes gd-over {
+  0% {
+    transform: translateX(-34px);
+  }
+  86%,
+  100% {
+    transform: translateX(118px);
+  }
+}
+/* 压下去，弹起来，再晃一下站直 */
+@keyframes gd-bow {
+  0%,
+  22%,
+  64%,
+  100% {
+    transform: none;
+  }
+  32% {
+    transform: rotate(32deg) scaleY(0.82);
+  }
+  43% {
+    transform: rotate(-8deg);
+  }
+  54% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes gd-tap {
+  0%,
+  8% {
+    transform: translate(3px, -5px) scale(1.07);
+  }
+  14% {
+    transform: none;
+  }
+  20% {
+    transform: translate(2px, -4px) scale(1.05);
+  }
+  26%,
+  29% {
+    transform: none;
+  }
+  38%,
+  100% {
+    transform: translate(3px, -5px) scale(1.07);
+  }
+}
+@keyframes gd-twice {
+  0%,
+  11% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  15% {
+    transform: none;
+    opacity: 1;
+  }
+  21% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  22%,
+  23% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  27% {
+    transform: none;
+    opacity: 1;
+  }
+  38%,
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@keyframes gd-near {
+  0%,
+  36% {
+    transform: none;
+  }
+  72%,
+  90% {
+    transform: scale(2);
+  }
+  98%,
+  100% {
+    transform: none;
+  }
+}
