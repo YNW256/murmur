@@ -8,8 +8,6 @@ Murmur is a stylized rendering prototype: natural scenes rendered in real time i
 
 **[Try it online](https://ynw256.github.io/murmur/)** in a desktop, tablet or phone browser.
 
-![Nine scenes in different weather and seasons](docs/img/scenes.webp)
-
 ## Stack and requirements
 
 TypeScript and [three.js](https://threejs.org) (WebGL2), bundled with esbuild.
@@ -28,6 +26,8 @@ npm run build
 Open `dist/index.html` directly, or deploy `dist/site` to a web server.
 
 ## What's here
+
+![Nine scenes in different weather and seasons](docs/img/scenes.webp)
 
 **Grass**<br>
 A carefully tuned stylized meadow, soft and continuous, that responds to touch.

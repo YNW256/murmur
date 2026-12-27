@@ -8,8 +8,6 @@ Murmur（茸茸）是一个风格化渲染原型：在浏览器里实时渲染�
 
 **[在线试用](https://ynw256.github.io/murmur/)**，电脑、平板和手机的浏览器都能打开。
 
-![九处场景，不同的天气和季节](docs/img/scenes.webp)
-
 ## 技术栈与运行要求
 
 TypeScript、[three.js](https://threejs.org)（WebGL2），用 esbuild 打包。
@@ -28,6 +26,8 @@ npm run build
 构建出的 `dist/index.html` 可以直接双击打开；`dist/site` 用来部署到网上。
 
 ## 目前的内容
+
+![九处场景，不同的天气和季节](docs/img/scenes.webp)
 
 **草**<br>
 精心调制的风格化草地，成片而柔和，可交互。
