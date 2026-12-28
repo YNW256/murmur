@@ -13,13 +13,10 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { esbuild } from "./esbuild.mjs";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))),
-  NOTE = "自动生成的，别手改：node scripts/registry.mjs",
-  esbuild = () => {
-    const native = path.join(root, "node_modules/esbuild");
-    return fs.statSync(native).isFile() ? native : path.join(root, "node_modules/.bin/esbuild");
-  };
+  NOTE = "自动生成的，别手改：node scripts/registry.mjs";
 const walk = (dir) =>
   fs.existsSync(dir)
     ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((f) => {
@@ -103,7 +100,7 @@ const cards = (dir) => {
   const mark = sum.digest("hex");
   if (fs.existsSync(file) && fs.readFileSync(file, "utf8").startsWith(mark)) return;
   const out = execFileSync(
-    esbuild(),
+    esbuild,
     [
       "src/assets/copy-cards.ts",
       "--bundle",

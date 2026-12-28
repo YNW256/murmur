@@ -4,12 +4,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { esbuild } from "../scripts/esbuild.mjs";
 import { register } from "../scripts/registry.mjs";
 import { takeCpu } from "../tools/cpu.mjs";
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))),
-  native = path.join(root, "node_modules/esbuild"),
-  esbuild = fs.statSync(native).isFile() ? native : path.join(root, "node_modules/.bin/esbuild");
+/* 要写进源码里的 import，Windows 的反斜杠换成正的 */
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))).replaceAll("\\", "/");
 /** source 里的 ROOT 会换成仓库的位置 */
 export const bundle = async (source) => {
   await takeCpu();

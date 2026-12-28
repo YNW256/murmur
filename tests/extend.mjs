@@ -7,6 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { esbuild } from "../scripts/esbuild.mjs";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))),
   dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "caodi-extend-")));
@@ -68,8 +69,6 @@ export { decode } from "./src/engine/paint/strokes";
 export { absorb } from "./src/app/doc";`,
   );
   execFileSync(process.execPath, [path.join(dir, "scripts/registry.mjs")]);
-  const native = path.join(root, "node_modules/esbuild"),
-    esbuild = fs.statSync(native).isFile() ? native : path.join(root, "node_modules/.bin/esbuild");
   execFileSync(
     esbuild,
     [

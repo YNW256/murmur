@@ -3,11 +3,10 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { esbuild } from "./esbuild.mjs";
 import { register } from "./registry.mjs";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))),
-  native = path.join(root, "node_modules/esbuild"),
-  esbuild = fs.statSync(native).isFile() ? native : path.join(root, "node_modules/.bin/esbuild"),
   all = fs
     .readdirSync(path.join(root, "examples"), { withFileTypes: true })
     .filter((d) => d.isDirectory())

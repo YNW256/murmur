@@ -9,6 +9,7 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { esbuild } from "../scripts/esbuild.mjs";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))),
   [out, only] = process.argv.slice(2).filter((a) => !a.startsWith("--")),
@@ -17,9 +18,7 @@ if (!out) {
   console.log("用法：node tools/icons.mjs 输出文件夹 [哪几组] [--big]");
   process.exit(1);
 }
-const native = path.join(root, "node_modules/esbuild"),
-  esbuild = fs.statSync(native).isFile() ? native : path.join(root, "node_modules/.bin/esbuild"),
-  run = (...a) => execFileSync(esbuild, a, { cwd: root, maxBuffer: 1e9 }).toString();
+const run = (...a) => execFileSync(esbuild, a, { cwd: root, maxBuffer: 1e9 }).toString();
 const js = run("tools/icons.ts", "--bundle", "--format=iife", "--loader:.txt=text").replaceAll(
     "</script",
     "<\\/script",
