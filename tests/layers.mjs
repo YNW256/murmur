@@ -27,7 +27,8 @@ const walk = (dir) =>
   files = [...walk(path.join(root, "src")), ...walk(path.join(root, "examples"))],
   text = new Map(files.map((f) => [f, fs.readFileSync(f, "utf8")])),
   known = new Set(files),
-  short = (f) => path.relative(root, f);
+  /* 下面全拿正斜杠认，Windows 的反斜杠换掉 */ short = (f) =>
+    path.relative(root, f).replaceAll(path.sep, "/");
 /** 真的会带进来的引用。只引类型的不算，打完包就没有了 */
 const needs = (f, types = false) =>
   [...text.get(f).matchAll(/^(?:import|export)\b([^;]*?)from "(\.[^"]+)";/gms)].flatMap(([, what, to]) => {
@@ -35,7 +36,7 @@ const needs = (f, types = false) =>
     const at = path.resolve(path.dirname(f), to);
     return [at + ".ts", path.join(at, "index.ts")].filter((q) => known.has(q));
   });
-const layer = (f) => short(f).split(path.sep).slice(0, 2).join("/");
+const layer = (f) => short(f).split("/").slice(0, 2).join("/");
 
 const MAY = {
   "src/engine": [],
@@ -87,7 +88,7 @@ for (const [from, may] of Object.entries(MAY)) {
    * stage、rehearsal、fireflies 里那几处不是在画，是让 WebGL 提前备着色器
    */
   const own = /(offscreen|after|stage|rehearsal|fireflies)\.ts$/,
-    loose = mine.filter((f) => /\.setRenderTarget\(/.test(text.get(f)) && !own.test(f)).map(short);
+    loose = mine.filter((f) => /\.setRenderTarget\(/.test(text.get(f)) && !own.test(short(f))).map(short);
   check("画进图里的都走同一个入口", !loose.length, loose.join("；"));
 }
 console.log(`分层：过了 ${passed} 项${failed.length ? "，没过：" + failed.join("、") : ""}`);

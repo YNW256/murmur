@@ -24,8 +24,13 @@ const walk = (d) =>
     .flatMap((f) => (f.isDirectory() ? walk(path.join(d, f.name)) : [path.join(d, f.name)]));
 try {
   for (const f of ["src", "scripts", "package.json", "tsconfig.json"])
-    fs.cpSync(path.join(root, f), path.join(dir, f), { recursive: true });
-  fs.symlinkSync(fs.realpathSync(path.join(root, "node_modules")), path.join(dir, "node_modules"));
+    /* 写上 filter 才走 js 的那条路：不写的那条，Windows 上文件夹名字带中文，node 当场就没了，一个字不留 */
+    fs.cpSync(path.join(root, f), path.join(dir, f), { recursive: true, filter: () => true });
+  fs.symlinkSync(
+    fs.realpathSync(path.join(root, "node_modules")),
+    path.join(dir, "node_modules"),
+    "junction",
+  );
   const all = walk(path.join(dir, "src")).filter((f) => f.endsWith(".ts")),
     text = new Map(all.map((f) => [f, fs.readFileSync(f, "utf8")])),
     /* 别的文件直接用到了它里面的零件，就不能单独删 */
@@ -37,7 +42,8 @@ try {
       ),
     ),
     loose = all.filter(
-      (f) => f.includes("/src/assets/") && /^export default /m.test(text.get(f)) && !needed.has(f),
+      (f) =>
+        f.includes(path.normalize("/src/assets/")) && /^export default /m.test(text.get(f)) && !needed.has(f),
     ),
     gone = loose.filter((_, i) => i % 3 === 1);
   for (const f of gone) fs.rmSync(f);
