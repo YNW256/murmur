@@ -31,5 +31,6 @@ npm test
 
 - `node tests/pictures.mjs 新 旧`：把几十个固定场面各画一张，和上一次的逐像素比。只想理代码、不想改画面时用。
 - `node tests/speed.mjs`：几个场面里画一帧要多久。
+- `node tests/idle.mjs`：开场以后趁闲着备后面要用的着色器，会不会把网页停住。着色器都当作这台电脑没见过，头一回来的、来过的各看二十五秒，脚本一次停顿不超过 150 毫秒。量的是快慢，会自己等到独占，不在全部测试里头，动了 `things/rehearsal.ts` 或者水的着色器就跑一遍，两分钟。
 - `node tools/passes.mjs 湖心的桥 --细`：显卡画一帧花在哪，每一遍、每一种东西各要多少毫秒；`--比 旧=a.html,新=b.html` 几个版本轮流量，看哪个快。
 - `node tools/apart.mjs 旧.html 新.html 目录`：同一批场面两个版本各画一遍，差得最大的几块放大并排。

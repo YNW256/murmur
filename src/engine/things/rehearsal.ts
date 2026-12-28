@@ -746,12 +746,23 @@ const onTiny = <V>(r: T.WebGLRenderer, act: () => V, lamp = false) => {
   r.setRenderTarget(was);
   return v;
 };
-/** 台面上只留这一样，做 act，做完摆回来。它可能正藏在哪一组里，所以把那几组也露出来 */
+/** 台面上只留这一样，做 act，做完摆回来 */
 const solo = (scene: T.Scene, one: T.Mesh, act: () => void) => {
-  const seen: T.Object3D[] = [],
-    hid: T.Object3D[] = [];
+  const hid: T.Object3D[] = [],
+    lit: T.Object3D[] = [],
+    /** 它自己和它在的那几组 */ line = new Set<T.Object3D>();
+  /*
+   * 它可能正藏在哪一组里：先把那几组露出来，再把别的都藏起来。先后不能反，组一露面，同组的别的也跟着看得见了：
+   * 从前画河床，水面、瀑布、水花就这么被连带着画，穿的还是没备过的那份，当场编，整页停两秒多
+   */
+  for (let o: T.Object3D | null = one; o; o = o.parent) {
+    line.add(o);
+    if (o.visible) continue;
+    o.visible = true;
+    lit.push(o);
+  }
   scene.traverseVisible((o) => {
-    if (matOf(o)) seen.push(o);
+    if (matOf(o) && !line.has(o)) hid.push(o);
   });
   const { frustumCulled } = one,
     { mask } = one.layers,
@@ -760,12 +771,7 @@ const solo = (scene: T.Scene, one: T.Mesh, act: () => void) => {
     cards = one.geometry as T.InstancedBufferGeometry,
     none = cards.isInstancedBufferGeometry && !cards.instanceCount;
   if (none) cards.instanceCount = 1;
-  for (const m of seen) m.visible = false;
-  for (let o: T.Object3D | null = one; o; o = o.parent)
-    if (!o.visible) {
-      o.visible = true;
-      if (!seen.includes(o)) hid.push(o);
-    }
+  for (const m of hid) m.visible = false;
   one.frustumCulled = false;
   one.layers.enable(0);
   if (count === 0) (one as T.InstancedMesh).count = 1;
@@ -774,6 +780,6 @@ const solo = (scene: T.Scene, one: T.Mesh, act: () => void) => {
   if (none) cards.instanceCount = 0;
   one.layers.mask = mask;
   one.frustumCulled = frustumCulled;
-  for (const m of seen) m.visible = true;
-  for (const m of hid) m.visible = false;
+  for (const m of hid) m.visible = true;
+  for (const m of lit) m.visible = false;
 };
